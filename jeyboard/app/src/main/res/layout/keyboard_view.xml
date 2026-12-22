@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="#000000">
+
+    <LinearLayout
+        android:id="@+id/qwertz_letter_layout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <LinearLayout style="@style/Row">
+            <Button style="@style/Key" android:text="q" />
+            <Button style="@style/Key" android:text="w" />
+            <Button style="@style/Key" android:text="e" />
+            <Button style="@style/Key" android:text="r" />
+            <Button style="@style/Key" android:text="t" />
+            <Button style="@style/Key" android:text="z" />
+            <Button style="@style/Key" android:text="u" />
+            <Button style="@style/Key" android:text="i" />
+            <Button style="@style/Key" android:text="o" />
+            <Button style="@style/Key" android:text="p" />
+            <Button style="@style/Key" android:text="ü" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Row">
+            <Button style="@style/Key" android:text="a" />
+            <Button style="@style/Key" android:text="s" />
+            <Button style="@style/Key" android:text="d" />
+            <Button style="@style/Key" android:text="f" />
+            <Button style="@style/Key" android:text="g" />
+            <Button style="@style/Key" android:text="h" />
+            <Button style="@style/Key" android:text="j" />
+            <Button style="@style/Key" android:text="k" />
+            <Button style="@style/Key" android:text="l" />
+            <Button style="@style/Key" android:text="ö" />
+            <Button style="@style/Key" android:text="ä" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Row">
+            <Button style="@style/Key" android:text="⇧" android:tag="shift" android:layout_weight="1.5" />
+            <Button style="@style/Key" android:text="y" />
+            <Button style="@style/Key" android:text="x" />
+            <Button style="@style/Key" android:text="c" />
+            <Button style="@style/Key" android:text="v" />
+            <Button style="@style/Key" android:text="b" />
+            <Button style="@style/Key" android:text="n" />
+            <Button style="@style/Key" android:text="m" />
+            <Button style="@style/Key" android:text="⌫" android:tag="delete" android:layout_weight="1.5" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/qwerty_letter_layout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <LinearLayout style="@style/Row">
+            <Button style="@style/Key" android:text="q" />
+            <Button style="@style/Key" android:text="w" />
+            <Button style="@style/Key" android:text="e" />
+            <Button style="@style/Key" android:text="r" />
+            <Button style="@style/Key" android:text="t" />
+            <Button style="@style/Key" android:text="y" />
+            <Button style="@style/Key" android:text="u" />
+            <Button style="@style/Key" android:text="i" />
+            <Button style="@style/Key" android:text="o" />
+            <Button style="@style/Key" android:text="p" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Row">
+            <Button style="@style/Key" android:text="a" />
+            <Button style="@style/Key" android:text="s" />
+            <Button style="@style/Key" android:text="d" />
+            <Button style="@style/Key" android:text="f" />
+            <Button style="@style/Key" android:text="g" />
+            <Button style="@style/Key" android:text="h" />
+            <Button style="@style/Key" android:text="j" />
+            <Button style="@style/Key" android:text="k" />
+            <Button style="@style/Key" android:text="l" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Row">
+            <Button style="@style/Key" android:text="⇧" android:tag="shift" android:layout_weight="1.5" />
+            <Button style="@style/Key" android:text="z" />
+            <Button style="@style/Key" android:text="x" />
+            <Button style="@style/Key" android:text="c" />
+            <Button style="@style/Key" android:text="v" />
+            <Button style="@style/Key" android:text="b" />
+            <Button style="@style/Key" android:text="n" />
+            <Button style="@style/Key" android:text="m" />
+            <Button style="@style/Key" android:text="⌫" android:tag="delete" android:layout_weight="1.5" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout style="@style/Row">
+        <Button style="@style/Key" android:text="," />
+        <Button style="@style/Key" android:text="ß" />
+        <Button style="@style/Key" android:text="Leer" android:tag="space" android:layout_weight="5" />
+        <Button style="@style/Key" android:text="." />
+        <Button style="@style/Key" android:text="⏎" android:tag="enter" android:layout_weight="1.5" />
+    </LinearLayout>
+</LinearLayout>
