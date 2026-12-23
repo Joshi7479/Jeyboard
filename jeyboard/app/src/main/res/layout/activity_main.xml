@@ -3,16 +3,19 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
+    android:gravity="top"
     android:fitsSystemWindows="true"
     android:padding="24dp">
 
     <Button
+        style="@style/Buttons"
         android:id="@+id/btnEnable"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="1. Activate Jeyboard" />
 
     <Button
+        style="@style/Buttons"
         android:id="@+id/btnSelect"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -26,12 +29,14 @@
         android:orientation="horizontal">
 
         <Button
+            style="@style/Buttons"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:text="QWERTY-layout"
             android:id="@+id/qwerty"/>
 
         <Button
+            style="@style/Buttons"
             android:id="@+id/qwertz"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
@@ -40,13 +45,22 @@
     </LinearLayout>
 
     <Button
+        style="@style/Buttons"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:id="@+id/reset"
-        android:text="Reset"/>
+        android:text="Use Device language for layout"/>
 
     <EditText
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:hint="3. Try it out" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:text="Wordlists: aosp-dictonaries by Helium 314\nMade by Joshi7479 in Kotlin. joshi7479.fyi"
+        android:layout_gravity="bottom|start"
+        android:gravity="bottom"
+        android:layout_height="match_parent"/>
+
 </LinearLayout>

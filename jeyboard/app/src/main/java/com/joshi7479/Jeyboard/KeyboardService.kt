@@ -1,37 +1,70 @@
 package com.joshi7479.Jeyboard
 
 import android.content.Context
+import android.content.SharedPreferences
+import android.content.res.Resources
 import android.inputmethodservice.InputMethodService
+import android.text.InputType
+import android.util.Log
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.updatePadding
-import android.content.res.Resources
-import android.content.SharedPreferences
 import androidx.core.view.isVisible
+import androidx.core.view.updatePadding
+import com.joshi7479.Jeyboard.dictionary.DictionaryLoader
+import com.joshi7479.Jeyboard.suggest.SuggestionEngine
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.IOException
 
 class KeyboardService : InputMethodService() {
 
     private var isShifted = false
     private val letterKeys = mutableListOf<Button>()
-    private var use_device_settings = true
+    private var useDeviceSettings = true
     private lateinit var keyboardView: View
     private val longPressChars = mapOf("a" to "ä", "o" to "ö", "u" to "ü", "s" to "ß", "." to ",")
     private val sharedPref: SharedPreferences by lazy {
         getSharedPreferences("keyboard_prefs", Context.MODE_PRIVATE)
     }
-    private var currentlayout = "qwertz"
+    private var currentLayout = "qwertz"
+
+    private val scope = MainScope()
+    private var suggestJob: Job? = null
+    private var loadJob: Job? = null
+    private var engine: SuggestionEngine? = null
+    private var language = "en"
+    private var loading = false
+    private var suggestionsOn = true
+    private var typed = ""
+    private lateinit var slots: List<TextView>
+
+    override fun onCreate() {
+        super.onCreate()
+        switchLanguage(language)
+    }
 
     override fun onCreateInputView(): View {
         keyboardView = layoutInflater.inflate(R.layout.keyboard_view, null)
         letterKeys.clear()
         isShifted = false
         setupKeys(keyboardView as ViewGroup)
+
+        slots = listOf(R.id.slot1, R.id.slot2, R.id.slot3).map { id ->
+            keyboardView.findViewById<TextView>(id).apply {
+                setOnClickListener { pick(text.toString()) }
+            }
+        }
 
         ViewCompat.setOnApplyWindowInsetsListener(keyboardView) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -43,17 +76,39 @@ class KeyboardService : InputMethodService() {
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
-        use_device_settings = sharedPref.getBoolean("use_device_settings", true)
+        useDeviceSettings = sharedPref.getBoolean("use_device_settings", true)
+        val deviceLanguage = Resources.getSystem().configuration.locales[0].language
 
-        val layout = if (use_device_settings) {
-            val language = Resources.getSystem().configuration.locales[0].language
-            if (language == "de") "qwertz" else "qwerty"
+        val layout = if (useDeviceSettings) {
+            if (deviceLanguage == "de") "qwertz" else "qwerty"
         } else {
             sharedPref.getString("layout", "qwertz") ?: "qwertz"
         }
 
+        language = Resources.getSystem().configuration.locales[0].language
+
         setLayout(layout)
         keyboardView.findViewById<Button>(R.id.numberbutton).text = "123"
+
+        suggestionsOn = info != null && suggestionsAllowed(info)
+        refresh()
+        Log.d("Jeyboard", "${info?.packageName} inputType=0x${info?.inputType?.toString(16)}")
+    }
+
+    override fun onUpdateSelection(
+        oldSelStart: Int, oldSelEnd: Int, newSelStart: Int, newSelEnd: Int,
+        candidatesStart: Int, candidatesEnd: Int
+    ) {
+        super.onUpdateSelection(
+            oldSelStart, oldSelEnd, newSelStart, newSelEnd,
+            candidatesStart, candidatesEnd
+        )
+        refresh()
+    }
+
+    override fun onDestroy() {
+        scope.cancel()
+        super.onDestroy()
     }
 
     private fun setLayout(layout: String) {
@@ -61,21 +116,11 @@ class KeyboardService : InputMethodService() {
         val qwerty = keyboardView.findViewById<LinearLayout>(R.id.qwerty_letter_layout)
         val numberview = keyboardView.findViewById<LinearLayout>(R.id.numberview)
 
-        if (layout == "qwertz") {
-            qwertz.visibility = View.VISIBLE
-            currentlayout = "qwertz"
-        } else {
-            qwertz.visibility = View.GONE
-        }
+        qwertz.isVisible = layout == "qwertz"
+        qwerty.isVisible = layout == "qwerty"
+        numberview.isVisible = layout == "numbers"
 
-        if (layout == "qwerty") {
-            qwerty.visibility = View.VISIBLE
-            currentlayout = "qwerty"
-        } else {
-            qwerty.visibility = View.GONE
-        }
-
-        numberview.visibility = if (layout == "numbers") View.VISIBLE else View.GONE
+        if (layout != "numbers") currentLayout = layout
     }
 
     private fun setupKeys(group: ViewGroup) {
@@ -99,22 +144,20 @@ class KeyboardService : InputMethodService() {
 
     private fun onKey(key: Button) {
         val input = currentInputConnection ?: return
-        val numberview = keyboardView.findViewById<LinearLayout>(R.id.numberview)
-        val numberbutton = keyboardView.findViewById<Button>(R.id.numberbutton)
 
         when (key.tag) {
             "shift" -> setShift(!isShifted)
             "delete" -> sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
             "space" -> input.commitText(" ", 1)
+            "language" -> switchLanguage(if (language == "de") "en" else "de")
             "numbers" -> {
+                val numberview = keyboardView.findViewById<LinearLayout>(R.id.numberview)
                 if (!numberview.isVisible) {
                     setLayout("numbers")
-                    numberbutton.setText("AB")
-                }
-                else {
-
-                    setLayout(currentlayout)
-                    numberbutton.setText("123")
+                    key.text = "AB"
+                } else {
+                    setLayout(currentLayout)
+                    key.text = "123"
                 }
             }
             "enter" -> {
@@ -139,5 +182,78 @@ class KeyboardService : InputMethodService() {
             val char = key.text.first()
             key.text = (if (shifted) char.uppercaseChar() else char.lowercaseChar()).toString()
         }
+    }
+
+    private fun switchLanguage(lang: String) {
+        language = lang
+        engine = null
+        loading = true
+        refresh()
+        loadJob?.cancel()
+        loadJob = scope.launch {
+            engine = try {
+                withContext(Dispatchers.IO) {
+                    DictionaryLoader().loadEngine(this@KeyboardService, lang)
+                }
+            } catch (e: IOException) {
+                Log.e("Jeyboard", "Dictionary for $lang is missing!", e)
+                null
+            }
+            loading = false
+            refresh()
+        }
+    }
+
+    private fun refresh() {
+        if (!::slots.isInitialized) return
+        suggestJob?.cancel()
+        slots.forEach { it.text = "" }
+        if (!suggestionsOn) return
+        if (loading) {
+            if (language == "de") {
+                slots[1].text = "Laden..."
+            } else {
+                slots[1].text = "loading..."
+            }
+            return
+        }
+
+        val before = currentInputConnection?.getTextBeforeCursor(60, 0)?.toString() ?: return
+        val tokens = before.split(Regex("[^\\p{L}\\p{M}'’]+"))
+        typed = tokens.last()
+        val previous = tokens.getOrNull(tokens.size - 2)?.ifEmpty { null }
+        val current = engine ?: return
+        val word = typed
+
+        suggestJob = scope.launch {
+            val result = withContext(Dispatchers.Default) { current.suggest(word, previous) }
+            slots.forEachIndexed { i, slot -> slot.text = result.getOrElse(i) { "" } }
+        }
+    }
+
+    private fun pick(word: String) {
+        if (loading || word.isEmpty()) return
+        currentInputConnection?.apply {
+            beginBatchEdit()
+            deleteSurroundingText(typed.length, 0)
+            commitText("$word ", 1)
+            endBatchEdit()
+        }
+    }
+
+    private fun suggestionsAllowed(info: EditorInfo): Boolean {
+        val type = info.inputType
+        val cls = type and InputType.TYPE_MASK_CLASS
+        val variation = type and InputType.TYPE_MASK_VARIATION
+        if (cls != InputType.TYPE_CLASS_TEXT) return false
+
+        val noSuggestions = type and InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS != 0
+        if (noSuggestions && variation != InputType.TYPE_TEXT_VARIATION_URI) return false
+
+        return variation !in listOf(
+            InputType.TYPE_TEXT_VARIATION_PASSWORD,
+            InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD,
+            InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD
+        )
     }
 }
