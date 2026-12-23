@@ -51,9 +51,18 @@
         android:id="@+id/reset"
         android:text="Use Device language for layout"/>
 
+    <Button
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        style="@style/Buttons"
+        android:backgroundTint="#F00000"
+        android:id="@+id/devmode"
+        android:text="toggle coding mode"/>
+
     <EditText
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:id="@+id/tryit"
         android:hint="3. Try it out" />
 
     <TextView

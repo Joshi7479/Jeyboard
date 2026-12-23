@@ -5,11 +5,17 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Bundle
 import android.provider.Settings
+import android.util.Log
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.Button
+import android.widget.EditText
 import android.widget.LinearLayout
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.*
 
 class MainActivity : AppCompatActivity() {
     private val sharedPref: SharedPreferences by lazy {
@@ -40,7 +46,44 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.reset).setOnClickListener {
             sharedPref.edit().putBoolean("use_device_settings", true).apply()
         }
+
+        if (sharedPref.getBoolean("devmode", false)) {
+            findViewById<Button>(R.id.devmode).setBackgroundColor(0xFF00F000.toInt())
+        } else {
+            findViewById<Button>(R.id.devmode).setBackgroundColor(0xFFF00000.toInt())
+        }
+
+        findViewById<Button>(R.id.devmode).setOnClickListener {
+            if (!sharedPref.getBoolean("devmode", false)) {
+                findViewById<EditText>(R.id.tryit).hideKeyboard()
+                sharedPref.edit().putBoolean("devmode", true).apply()
+                findViewById<Button>(R.id.devmode).setBackgroundColor(0xFF00F000.toInt())
+                findViewById<EditText>(R.id.tryit).showKeyboard()
+            } else {
+                findViewById<EditText>(R.id.tryit).hideKeyboard()
+                sharedPref.edit().putBoolean("devmode", false).apply()
+                findViewById<Button>(R.id.devmode).setBackgroundColor(0xFFF00000.toInt())
+                findViewById<EditText>(R.id.tryit).showKeyboard()
+            }
+        }
     }
+
+
+    fun View.showKeyboard(delayMillis: Long = 2000L) {
+        requestFocus()
+        postDelayed({
+            ViewCompat.getWindowInsetsController(this)
+                ?.show(WindowInsetsCompat.Type.ime())
+        }, delayMillis)
+    }
+
+    fun View.hideKeyboard(delayMillis: Long = 500L) {
+        postDelayed({
+            ViewCompat.getWindowInsetsController(this)
+                ?.hide(WindowInsetsCompat.Type.ime())
+        }, delayMillis)
+    }
+
 }
 
 

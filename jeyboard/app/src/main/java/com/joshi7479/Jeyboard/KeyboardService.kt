@@ -26,6 +26,10 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.os.Build
+import android.widget.Toast
 
 class KeyboardService : InputMethodService() {
 
@@ -51,7 +55,6 @@ class KeyboardService : InputMethodService() {
 
     override fun onCreate() {
         super.onCreate()
-        switchLanguage(language)
     }
 
     override fun onCreateInputView(): View {
@@ -71,6 +74,7 @@ class KeyboardService : InputMethodService() {
             v.updatePadding(bottom = bars.bottom)
             insets
         }
+
         return keyboardView
     }
 
@@ -115,6 +119,9 @@ class KeyboardService : InputMethodService() {
         val qwertz = keyboardView.findViewById<LinearLayout>(R.id.qwertz_letter_layout)
         val qwerty = keyboardView.findViewById<LinearLayout>(R.id.qwerty_letter_layout)
         val numberview = keyboardView.findViewById<LinearLayout>(R.id.numberview)
+        var devmode = sharedPref.getBoolean("devmode", false)
+
+        keyboardView.findViewById<LinearLayout>(R.id.devrow).visibility = if (devmode) View.VISIBLE else View.GONE
 
         qwertz.isVisible = layout == "qwertz"
         qwerty.isVisible = layout == "qwerty"
@@ -122,6 +129,22 @@ class KeyboardService : InputMethodService() {
 
         if (layout != "numbers") currentLayout = layout
     }
+
+    private fun Context.copyToClipboard(text: String, label: String = "Kopierter Text") {
+        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        val clip = ClipData.newPlainText(label, text)
+        clipboard.setPrimaryClip(clip)
+    }
+
+    fun Context.pasteFromClipboard(): String? {
+        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+
+        if (!clipboard.hasPrimaryClip()) return null
+
+        val item = clipboard.primaryClip?.getItemAt(0)
+        return item?.coerceToText(this)?.toString()
+    }
+
 
     private fun setupKeys(group: ViewGroup) {
         for (i in 0 until group.childCount) {
@@ -138,6 +161,26 @@ class KeyboardService : InputMethodService() {
                     if (child.tag == null) letterKeys.add(child)
                 }
                 is ViewGroup -> setupKeys(child)
+            }
+        }
+
+        val copyButton = keyboardView.findViewById<TextView>(R.id.copy)
+        val pasteButton = keyboardView.findViewById<TextView>(R.id.clipboard)
+
+        copyButton.setOnClickListener {
+            val ic = currentInputConnection ?: return@setOnClickListener
+            val selectedText = ic.getSelectedText(0)?.toString()
+            if (!selectedText.isNullOrEmpty()) {
+                this.copyToClipboard(selectedText)
+            }
+        }
+
+        pasteButton.setOnClickListener {
+            val ic = currentInputConnection ?: return@setOnClickListener
+            val pastedText = this.pasteFromClipboard()
+
+            if (!pastedText.isNullOrEmpty()) {
+                ic.commitText(pastedText, 1)
             }
         }
     }
@@ -183,6 +226,8 @@ class KeyboardService : InputMethodService() {
             key.text = (if (shifted) char.uppercaseChar() else char.lowercaseChar()).toString()
         }
     }
+
+
 
     private fun switchLanguage(lang: String) {
         language = lang
