@@ -13,16 +13,18 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import android.content.res.Resources
 import android.content.SharedPreferences
+import androidx.core.view.isVisible
 
 class KeyboardService : InputMethodService() {
 
     private var isShifted = false
     private val letterKeys = mutableListOf<Button>()
     private lateinit var keyboardView: View
-    private val longPressChars = mapOf("a" to "ä", "o" to "ö", "u" to "ü", "s" to "ß")
+    private val longPressChars = mapOf("a" to "ä", "o" to "ö", "u" to "ü", "s" to "ß", "." to ",")
     private val sharedPref: SharedPreferences by lazy {
         getSharedPreferences("keyboard_prefs", Context.MODE_PRIVATE)
     }
+    private var currentlayout = "qwertz"
 
     override fun onCreateInputView(): View {
         keyboardView = layoutInflater.inflate(R.layout.keyboard_view, null)
@@ -45,10 +47,26 @@ class KeyboardService : InputMethodService() {
     }
 
     private fun setLayout(layout: String) {
+        val use_device_settings = Boolean
         val qwertz = keyboardView.findViewById<LinearLayout>(R.id.qwertz_letter_layout)
         val qwerty = keyboardView.findViewById<LinearLayout>(R.id.qwerty_letter_layout)
-        qwertz.visibility = if (layout == "qwertz") View.VISIBLE else View.GONE
-        qwerty.visibility = if (layout == "qwerty") View.VISIBLE else View.GONE
+        val numberview = keyboardView.findViewById<LinearLayout>(R.id.numberview)
+
+        if (layout == "qwertz") {
+            qwertz.visibility = View.VISIBLE
+            currentlayout = "qwertz"
+        } else {
+            qwertz.visibility = View.GONE
+        }
+
+        if (layout == "qwerty") {
+            qwerty.visibility = View.VISIBLE
+            currentlayout = "qwerty"
+        } else {
+            qwerty.visibility = View.GONE
+        }
+
+        numberview.visibility = if (layout == "numbers") View.VISIBLE else View.GONE
     }
 
     private fun setupKeys(group: ViewGroup) {
@@ -72,11 +90,38 @@ class KeyboardService : InputMethodService() {
 
     private fun onKey(key: Button) {
         val input = currentInputConnection ?: return
+        val numberview = keyboardView.findViewById<LinearLayout>(R.id.numberview)
+        val numberbutton = keyboardView.findViewById<Button>(R.id.numberbutton)
+        val numbers = keyboardView.findViewById<LinearLayout>(R.id.numbers)
+        val mathview = keyboardView.findViewById<LinearLayout>(R.id.maths)
+        val mathbutton = keyboardView.findViewById<Button>(R.id.mathsbutton)
 
         when (key.tag) {
             "shift" -> setShift(!isShifted)
             "delete" -> sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
             "space" -> input.commitText(" ", 1)
+            "numbers" -> {
+                if (!numberview.isVisible) {
+                    setLayout("numbers")
+                    numberbutton.setText("ABC")
+                }
+                else {
+
+                    setLayout(currentlayout)
+                    numberbutton.setText("123")
+                }
+            }
+            "maths" -> {
+                if (!numbers.isVisible) {
+                    mathview.visibility = View.GONE
+                    numbers.visibility = View.VISIBLE
+                    mathbutton.setText("#+=")
+                } else {
+                    mathview.visibility = View.VISIBLE
+                    numbers.visibility = View.GONE
+                    mathbutton.setText("123")
+                }
+            }
             "enter" -> {
                 if (!sendDefaultEditorAction(true)) input.commitText("\n", 1)
             }
