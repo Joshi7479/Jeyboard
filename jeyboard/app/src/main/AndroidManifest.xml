@@ -23,7 +23,7 @@
         </activity>
         <service
             android:name=".KeyboardService"
-            android:label="Meine Tastatur"
+            android:label="Jeyboard"
             android:permission="android.permission.BIND_INPUT_METHOD"
             android:exported="true">
             <intent-filter>

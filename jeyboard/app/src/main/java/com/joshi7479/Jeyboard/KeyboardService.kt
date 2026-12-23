@@ -19,6 +19,7 @@ class KeyboardService : InputMethodService() {
 
     private var isShifted = false
     private val letterKeys = mutableListOf<Button>()
+    private var use_device_settings = true
     private lateinit var keyboardView: View
     private val longPressChars = mapOf("a" to "ä", "o" to "ö", "u" to "ü", "s" to "ß", "." to ",")
     private val sharedPref: SharedPreferences by lazy {
@@ -42,12 +43,20 @@ class KeyboardService : InputMethodService() {
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
-        val language = Resources.getSystem().configuration.locales[0].language
-        setLayout(if (language == "de") "qwertz" else "qwerty")
+        use_device_settings = sharedPref.getBoolean("use_device_settings", true)
+
+        val layout = if (use_device_settings) {
+            val language = Resources.getSystem().configuration.locales[0].language
+            if (language == "de") "qwertz" else "qwerty"
+        } else {
+            sharedPref.getString("layout", "qwertz") ?: "qwertz"
+        }
+
+        setLayout(layout)
+        keyboardView.findViewById<Button>(R.id.numberbutton).text = "123"
     }
 
     private fun setLayout(layout: String) {
-        val use_device_settings = Boolean
         val qwertz = keyboardView.findViewById<LinearLayout>(R.id.qwertz_letter_layout)
         val qwerty = keyboardView.findViewById<LinearLayout>(R.id.qwerty_letter_layout)
         val numberview = keyboardView.findViewById<LinearLayout>(R.id.numberview)
@@ -92,9 +101,6 @@ class KeyboardService : InputMethodService() {
         val input = currentInputConnection ?: return
         val numberview = keyboardView.findViewById<LinearLayout>(R.id.numberview)
         val numberbutton = keyboardView.findViewById<Button>(R.id.numberbutton)
-        val numbers = keyboardView.findViewById<LinearLayout>(R.id.numbers)
-        val mathview = keyboardView.findViewById<LinearLayout>(R.id.maths)
-        val mathbutton = keyboardView.findViewById<Button>(R.id.mathsbutton)
 
         when (key.tag) {
             "shift" -> setShift(!isShifted)
@@ -103,23 +109,12 @@ class KeyboardService : InputMethodService() {
             "numbers" -> {
                 if (!numberview.isVisible) {
                     setLayout("numbers")
-                    numberbutton.setText("ABC")
+                    numberbutton.setText("AB")
                 }
                 else {
 
                     setLayout(currentlayout)
                     numberbutton.setText("123")
-                }
-            }
-            "maths" -> {
-                if (!numbers.isVisible) {
-                    mathview.visibility = View.GONE
-                    numbers.visibility = View.VISIBLE
-                    mathbutton.setText("#+=")
-                } else {
-                    mathview.visibility = View.VISIBLE
-                    numbers.visibility = View.GONE
-                    mathbutton.setText("123")
                 }
             }
             "enter" -> {

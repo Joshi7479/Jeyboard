@@ -28,13 +28,17 @@ class MainActivity : AppCompatActivity() {
         }
 
         findViewById<Button>(R.id.qwerty).setOnClickListener {
-            sharedPref.edit().putBoolean("use_device_settings", false)
-            sharedPref.edit().putString("layout", "qwerty")
+            sharedPref.edit().putBoolean("use_device_settings", false).apply()
+            sharedPref.edit().putString("layout", "qwerty").apply()
         }
 
         findViewById<Button>(R.id.qwertz).setOnClickListener {
-            sharedPref.edit().putBoolean("use_device_settings", false)
-            sharedPref.edit().putString("layout", "qwertz")
+            sharedPref.edit().putBoolean("use_device_settings", false).apply()
+            sharedPref.edit().putString("layout", "qwertz").apply()
+        }
+
+        findViewById<Button>(R.id.reset).setOnClickListener {
+            sharedPref.edit().putBoolean("use_device_settings", true).apply()
         }
     }
 }

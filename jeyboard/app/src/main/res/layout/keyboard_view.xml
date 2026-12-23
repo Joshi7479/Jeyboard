@@ -3,7 +3,20 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:background="#000000">
+    android:background="@color/background">
+
+    <LinearLayout style="@style/Row">
+        <Button style="@style/otherKeys" android:text="1"/>
+        <Button style="@style/otherKeys" android:text="2"/>
+        <Button style="@style/otherKeys" android:text="3"/>
+        <Button style="@style/otherKeys" android:text="4"/>
+        <Button style="@style/otherKeys" android:text="5"/>
+        <Button style="@style/otherKeys" android:text="6"/>
+        <Button style="@style/otherKeys" android:text="7"/>
+        <Button style="@style/otherKeys" android:text="8"/>
+        <Button style="@style/otherKeys" android:text="9"/>
+        <Button style="@style/otherKeys" android:text="0"/>
+    </LinearLayout>
 
     <LinearLayout
         android:id="@+id/qwertz_letter_layout"
@@ -104,24 +117,11 @@
         android:visibility="gone"
         android:id="@+id/numberview">
 
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:id="@+id/numbers">
-
-            <LinearLayout style="@style/Row">
-                <Button style="@style/Key" android:text="1"/>
-                <Button style="@style/Key" android:text="2"/>
-                <Button style="@style/Key" android:text="3"/>
-                <Button style="@style/Key" android:text="4"/>
-                <Button style="@style/Key" android:text="5"/>
-                <Button style="@style/Key" android:text="6"/>
-                <Button style="@style/Key" android:text="7"/>
-                <Button style="@style/Key" android:text="8"/>
-                <Button style="@style/Key" android:text="9"/>
-                <Button style="@style/Key" android:text="0"/>
-            </LinearLayout>
+            android:orientation="vertical">
 
             <LinearLayout style="@style/Row">
                 <Button style="@style/Key" android:text="-"/>
@@ -136,45 +136,29 @@
                 <Button style="@style/Key" android:text="&quot;"/>
             </LinearLayout>
 
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:visibility="gone"
-            android:id="@+id/maths">
-
             <LinearLayout style="@style/Row">
+                <Button style="@style/Key" android:text="&lt;"/>
+                <Button style="@style/Key" android:text=">"/>
                 <Button style="@style/Key" android:text="["/>
                 <Button style="@style/Key" android:text="]"/>
                 <Button style="@style/Key" android:text="{"/>
                 <Button style="@style/Key" android:text="}"/>
-                <Button style="@style/Key" android:text="#"/>
-                <Button style="@style/Key" android:text="%"/>
                 <Button style="@style/Key" android:text="^"/>
                 <Button style="@style/Key" android:text="*"/>
                 <Button style="@style/Key" android:text="+"/>
                 <Button style="@style/Key" android:text="="/>
             </LinearLayout>
 
-            <LinearLayout style="@style/Row">
-                <Button style="@style/Key" android:text="_"/>
-                <Button style="@style/Key" android:text="\\"/>
-                <Button style="@style/Key" android:text="|"/>
-                <Button style="@style/Key" android:text="~"/>
-                <Button style="@style/Key" android:text="&lt;"/>
-                <Button style="@style/Key" android:text=">"/>
-                <Button style="@style/Key" android:text="$"/>
-                <Button style="@style/Key" android:text="§"/>
-            </LinearLayout>
 
         </LinearLayout>
 
         <LinearLayout style="@style/Row">
-            <Button style="@style/Key" android:text="#+=" android:tag="maths" android:id="@+id/mathsbutton"/>
-            <Button style="@style/Key" android:text="."/>
-            <Button style="@style/Key" android:text=","/>
+            <Button style="@style/Key" android:text="#"/>
+            <Button style="@style/Key" android:text="%"/>
+            <Button style="@style/Key" android:text="_"/>
+            <Button style="@style/Key" android:text="\\"/>
+            <Button style="@style/Key" android:text="|"/>
+            <Button style="@style/Key" android:text="~"/>
             <Button style="@style/Key" android:text="\?"/>
             <Button style="@style/Key" android:text="!"/>
             <Button style="@style/Key" android:text="'"/>
