@@ -7,6 +7,7 @@ import android.inputmethodservice.InputMethodService
 import android.text.InputType
 import android.util.Log
 import android.view.KeyEvent
+import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
@@ -29,6 +30,10 @@ import java.io.IOException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.view.ContextThemeWrapper
+import android.view.MotionEvent
 import android.widget.Toast
 
 class KeyboardService : InputMethodService() {
@@ -52,13 +57,27 @@ class KeyboardService : InputMethodService() {
     private var suggestionsOn = true
     private var typed = ""
     private lateinit var slots: List<TextView>
+    private val handler = Handler(Looper.getMainLooper())
+    private var repeatCount = 0
+
+    private val deleteRunnable = object : Runnable {
+        override fun run() {
+            deleteOnce()
+            repeatCount++
+            val delay = if (repeatCount > 20) 25L else 50L
+            handler.postDelayed(this, delay)
+        }
+    }
 
     override fun onCreate() {
         super.onCreate()
+        val deviceLanguage = Resources.getSystem().configuration.locales[0].language
+        switchLanguage(if (deviceLanguage == "de") "de" else "en")
     }
 
     override fun onCreateInputView(): View {
-        keyboardView = layoutInflater.inflate(R.layout.keyboard_view, null)
+        val themed = ContextThemeWrapper(this, R.style.Theme_Jeyboard)
+        keyboardView = LayoutInflater.from(themed).inflate(R.layout.keyboard_view, null)
         letterKeys.clear()
         isShifted = false
         setupKeys(keyboardView as ViewGroup)
@@ -157,6 +176,22 @@ class KeyboardService : InputMethodService() {
                             typeText(extra)
                             true
                         }
+                    } else if (child.tag == "delete") {
+                        child.setOnTouchListener { v, event ->
+                            when (event.actionMasked) {
+                                MotionEvent.ACTION_DOWN -> {
+                                    v.isPressed = true
+                                    stopDeleting()
+                                    deleteOnce()
+                                    handler.postDelayed(deleteRunnable, 400L)
+                                }
+                                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                                    v.isPressed = false
+                                    stopDeleting()
+                                }
+                            }
+                            true
+                        }
                     }
                     if (child.tag == null) letterKeys.add(child)
                 }
@@ -225,6 +260,11 @@ class KeyboardService : InputMethodService() {
             val char = key.text.first()
             key.text = (if (shifted) char.uppercaseChar() else char.lowercaseChar()).toString()
         }
+    }
+
+    private fun View.hideKeyboard() {
+        ViewCompat.getWindowInsetsController(this)
+            ?.hide(WindowInsetsCompat.Type.ime())
     }
 
 
@@ -300,5 +340,19 @@ class KeyboardService : InputMethodService() {
             InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD,
             InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD
         )
+    }
+
+    private fun deleteOnce() {
+        sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
+    }
+
+    private fun stopDeleting() {
+        handler.removeCallbacks(deleteRunnable)
+        repeatCount = 0
+    }
+
+    override fun onFinishInputView(finishingInput: Boolean) {
+        stopDeleting() // falls die Tastatur während des Drückens verschwindet
+        super.onFinishInputView(finishingInput)
     }
 }

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
@@ -53,30 +54,30 @@
         style="@style/Row"
         android:visibility="gone"
         android:id="@+id/devrow">
-        <Button style="@style/otherKeys" android:text="{"/>
-        <Button style="@style/otherKeys" android:text="["/>
-        <Button style="@style/otherKeys" android:text="("/>
-        <Button style="@style/otherKeys" android:text=")"/>
-        <Button style="@style/otherKeys" android:text="]"/>
-        <Button style="@style/otherKeys" android:text="}"/>
-        <Button style="@style/otherKeys" android:text="\\"/>
-        <Button style="@style/otherKeys" android:text="/"/>
-        <Button style="@style/otherKeys" android:text="|"/>
-        <Button style="@style/otherKeys" android:text=";"/>
+        <com.google.android.material.button.MaterialButton style="@style/otherKeys" android:text="{"/>
+        <com.google.android.material.button.MaterialButton style="@style/otherKeys" android:text="["/>
+        <com.google.android.material.button.MaterialButton style="@style/otherKeys" android:text="("/>
+        <com.google.android.material.button.MaterialButton style="@style/otherKeys" android:text=")"/>
+        <com.google.android.material.button.MaterialButton style="@style/otherKeys" android:text="]"/>
+        <com.google.android.material.button.MaterialButton style="@style/otherKeys" android:text="}"/>
+        <com.google.android.material.button.MaterialButton style="@style/otherKeys" android:text="\\"/>
+        <com.google.android.material.button.MaterialButton style="@style/otherKeys" android:text="/"/>
+        <com.google.android.material.button.MaterialButton style="@style/otherKeys" android:text="|"/>
+        <com.google.android.material.button.MaterialButton style="@style/otherKeys" android:text=";"/>
     </LinearLayout>
 
     <LinearLayout
         style="@style/Row">
-        <Button style="@style/otherKeys" android:text="1"/>
-        <Button style="@style/otherKeys" android:text="2"/>
-        <Button style="@style/otherKeys" android:text="3"/>
-        <Button style="@style/otherKeys" android:text="4"/>
-        <Button style="@style/otherKeys" android:text="5"/>
-        <Button style="@style/otherKeys" android:text="6"/>
-        <Button style="@style/otherKeys" android:text="7"/>
-        <Button style="@style/otherKeys" android:text="8"/>
-        <Button style="@style/otherKeys" android:text="9"/>
-        <Button style="@style/otherKeys" android:text="0"/>
+        <com.google.android.material.button.MaterialButton style="@style/otherKeys" android:text="1"/>
+        <com.google.android.material.button.MaterialButton style="@style/otherKeys" android:text="2"/>
+        <com.google.android.material.button.MaterialButton style="@style/otherKeys" android:text="3"/>
+        <com.google.android.material.button.MaterialButton style="@style/otherKeys" android:text="4"/>
+        <com.google.android.material.button.MaterialButton style="@style/otherKeys" android:text="5"/>
+        <com.google.android.material.button.MaterialButton style="@style/otherKeys" android:text="6"/>
+        <com.google.android.material.button.MaterialButton style="@style/otherKeys" android:text="7"/>
+        <com.google.android.material.button.MaterialButton style="@style/otherKeys" android:text="8"/>
+        <com.google.android.material.button.MaterialButton style="@style/otherKeys" android:text="9"/>
+        <com.google.android.material.button.MaterialButton style="@style/otherKeys" android:text="0"/>
     </LinearLayout>
 
     <LinearLayout
@@ -86,43 +87,43 @@
         android:orientation="vertical">
 
         <LinearLayout style="@style/Row">
-            <Button style="@style/Key" android:text="q" />
-            <Button style="@style/Key" android:text="w" />
-            <Button style="@style/Key" android:text="e" />
-            <Button style="@style/Key" android:text="r" />
-            <Button style="@style/Key" android:text="t" />
-            <Button style="@style/Key" android:text="z" />
-            <Button style="@style/Key" android:text="u" />
-            <Button style="@style/Key" android:text="i" />
-            <Button style="@style/Key" android:text="o" />
-            <Button style="@style/Key" android:text="p" />
-            <Button style="@style/Key" android:text="ü" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="q" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="w" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="e" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="r" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="t"/>
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="z" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="u" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="i" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="o" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="p" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="ü" />
         </LinearLayout>
 
         <LinearLayout style="@style/Row">
-            <Button style="@style/Key" android:text="a" />
-            <Button style="@style/Key" android:text="s" />
-            <Button style="@style/Key" android:text="d" />
-            <Button style="@style/Key" android:text="f" />
-            <Button style="@style/Key" android:text="g" />
-            <Button style="@style/Key" android:text="h" />
-            <Button style="@style/Key" android:text="j" />
-            <Button style="@style/Key" android:text="k" />
-            <Button style="@style/Key" android:text="l" />
-            <Button style="@style/Key" android:text="ö" />
-            <Button style="@style/Key" android:text="ä" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="a" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="s" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="d" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="f" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="g" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="h" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="j" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="k" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="l" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="ö" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="ä" />
         </LinearLayout>
 
         <LinearLayout style="@style/Row">
-            <Button style="@style/Key" android:text="⇧" android:tag="shift" android:layout_weight="1.5" />
-            <Button style="@style/Key" android:text="y" />
-            <Button style="@style/Key" android:text="x" />
-            <Button style="@style/Key" android:text="c" />
-            <Button style="@style/Key" android:text="v" />
-            <Button style="@style/Key" android:text="b" />
-            <Button style="@style/Key" android:text="n" />
-            <Button style="@style/Key" android:text="m" />
-            <Button style="@style/Key" android:text="⌫" android:tag="delete" android:layout_weight="1.5" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="⇧" android:tag="shift" android:layout_weight="1.5" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="y" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="x" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="c" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="v" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="b" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="n" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="m" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="⌫" android:tag="delete" android:layout_weight="1.5" />
         </LinearLayout>
     </LinearLayout>
 
@@ -134,40 +135,40 @@
         android:visibility="gone">
 
         <LinearLayout style="@style/Row">
-            <Button style="@style/Key" android:text="q" />
-            <Button style="@style/Key" android:text="w" />
-            <Button style="@style/Key" android:text="e" />
-            <Button style="@style/Key" android:text="r" />
-            <Button style="@style/Key" android:text="t" />
-            <Button style="@style/Key" android:text="y" />
-            <Button style="@style/Key" android:text="u" />
-            <Button style="@style/Key" android:text="i" />
-            <Button style="@style/Key" android:text="o" />
-            <Button style="@style/Key" android:text="p" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="q" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="w" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="e" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="r" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="t" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="y" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="u" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="i" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="o" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="p" />
         </LinearLayout>
 
         <LinearLayout style="@style/Row">
-            <Button style="@style/Key" android:text="a" />
-            <Button style="@style/Key" android:text="s" />
-            <Button style="@style/Key" android:text="d" />
-            <Button style="@style/Key" android:text="f" />
-            <Button style="@style/Key" android:text="g" />
-            <Button style="@style/Key" android:text="h" />
-            <Button style="@style/Key" android:text="j" />
-            <Button style="@style/Key" android:text="k" />
-            <Button style="@style/Key" android:text="l" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="a" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="s" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="d" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="f" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="g" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="h" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="j" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="k" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="l" />
         </LinearLayout>
 
         <LinearLayout style="@style/Row">
-            <Button style="@style/Key" android:text="⇧" android:tag="shift" android:layout_weight="1.5" />
-            <Button style="@style/Key" android:text="z" />
-            <Button style="@style/Key" android:text="x" />
-            <Button style="@style/Key" android:text="c" />
-            <Button style="@style/Key" android:text="v" />
-            <Button style="@style/Key" android:text="b" />
-            <Button style="@style/Key" android:text="n" />
-            <Button style="@style/Key" android:text="m" />
-            <Button style="@style/Key" android:text="⌫" android:tag="delete" android:layout_weight="1.5" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="⇧" android:tag="shift" android:layout_weight="1.5" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="z" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="x" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="c" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="v" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="b" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="n" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="m" />
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="⌫" android:tag="delete" android:layout_weight="1.5" />
         </LinearLayout>
     </LinearLayout>
 
@@ -185,45 +186,45 @@
             android:orientation="vertical">
 
             <LinearLayout style="@style/Row">
-                <Button style="@style/Key" android:text="-"/>
-                <Button style="@style/Key" android:text="/"/>
-                <Button style="@style/Key" android:text=":"/>
-                <Button style="@style/Key" android:text=";"/>
-                <Button style="@style/Key" android:text="("/>
-                <Button style="@style/Key" android:text=")"/>
-                <Button style="@style/Key" android:text="€"/>
-                <Button style="@style/Key" android:text="&amp;"/>
-                <Button style="@style/Key" android:text="\@"/>
-                <Button style="@style/Key" android:text="&quot;"/>
+                <com.google.android.material.button.MaterialButton style="@style/Key" android:text="-"/>
+                <com.google.android.material.button.MaterialButton style="@style/Key" android:text="/"/>
+                <com.google.android.material.button.MaterialButton style="@style/Key" android:text=":"/>
+                <com.google.android.material.button.MaterialButton style="@style/Key" android:text=";"/>
+                <com.google.android.material.button.MaterialButton style="@style/Key" android:text="("/>
+                <com.google.android.material.button.MaterialButton style="@style/Key" android:text=")"/>
+                <com.google.android.material.button.MaterialButton style="@style/Key" android:text="€"/>
+                <com.google.android.material.button.MaterialButton style="@style/Key" android:text="&amp;"/>
+                <com.google.android.material.button.MaterialButton style="@style/Key" android:text="\@"/>
+                <com.google.android.material.button.MaterialButton style="@style/Key" android:text="&quot;"/>
             </LinearLayout>
 
             <LinearLayout style="@style/Row">
-                <Button style="@style/Key" android:text="&lt;"/>
-                <Button style="@style/Key" android:text=">"/>
-                <Button style="@style/Key" android:text="["/>
-                <Button style="@style/Key" android:text="]"/>
-                <Button style="@style/Key" android:text="{"/>
-                <Button style="@style/Key" android:text="}"/>
-                <Button style="@style/Key" android:text="^"/>
-                <Button style="@style/Key" android:text="*"/>
-                <Button style="@style/Key" android:text="+"/>
-                <Button style="@style/Key" android:text="="/>
+                <com.google.android.material.button.MaterialButton style="@style/Key" android:text="&lt;"/>
+                <com.google.android.material.button.MaterialButton style="@style/Key" android:text=">"/>
+                <com.google.android.material.button.MaterialButton style="@style/Key" android:text="["/>
+                <com.google.android.material.button.MaterialButton style="@style/Key" android:text="]"/>
+                <com.google.android.material.button.MaterialButton style="@style/Key" android:text="{"/>
+                <com.google.android.material.button.MaterialButton style="@style/Key" android:text="}"/>
+                <com.google.android.material.button.MaterialButton style="@style/Key" android:text="^"/>
+                <com.google.android.material.button.MaterialButton style="@style/Key" android:text="*"/>
+                <com.google.android.material.button.MaterialButton style="@style/Key" android:text="+"/>
+                <com.google.android.material.button.MaterialButton style="@style/Key" android:text="="/>
             </LinearLayout>
 
 
         </LinearLayout>
 
         <LinearLayout style="@style/Row">
-            <Button style="@style/Key" android:text="#"/>
-            <Button style="@style/Key" android:text="%"/>
-            <Button style="@style/Key" android:text="_"/>
-            <Button style="@style/Key" android:text="\\"/>
-            <Button style="@style/Key" android:text="|"/>
-            <Button style="@style/Key" android:text="~"/>
-            <Button style="@style/Key" android:text="\?"/>
-            <Button style="@style/Key" android:text="!"/>
-            <Button style="@style/Key" android:text="'"/>
-            <Button style="@style/Key" android:text="⌫" android:tag="delete"/>
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="#"/>
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="%"/>
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="_"/>
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="\\"/>
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="|"/>
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="~"/>
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="\?"/>
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="!"/>
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="'"/>
+            <com.google.android.material.button.MaterialButton style="@style/Key" android:text="⌫" android:tag="delete"/>
         </LinearLayout>
 
 
@@ -232,10 +233,10 @@
 
 
     <LinearLayout style="@style/Row">
-        <Button style="@style/Key" android:text="123" android:tag="numbers" android:id="@+id/numberbutton"/>
-        <Button style="@style/Key" android:text="🌐" android:tag="language"/>
-        <Button style="@style/Key" android:text="" android:tag="space" android:layout_weight="5" />
-        <Button style="@style/Key" android:text="." />
-        <Button style="@style/Key" android:text="⏎" android:tag="enter" android:layout_weight="1.5" />
+        <com.google.android.material.button.MaterialButton style="@style/Key" android:text="123" android:tag="numbers" android:id="@+id/numberbutton"/>
+        <com.google.android.material.button.MaterialButton style="@style/Key" android:text="🌐" android:tag="language"/>
+        <com.google.android.material.button.MaterialButton style="@style/Key" android:text="" android:tag="space" android:layout_weight="5" />
+        <com.google.android.material.button.MaterialButton style="@style/Key" android:text="." />
+        <com.google.android.material.button.MaterialButton style="@style/Key" android:text="⏎" android:tag="enter" android:layout_weight="1.5" />
     </LinearLayout>
 </LinearLayout>
