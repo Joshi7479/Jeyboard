@@ -1,4 +1,6 @@
-# JType
+# Jeyboard
+<img width="512" height="512" alt="ic_launcher-playstore" src="https://github.com/user-attachments/assets/99060afb-05a7-463a-951f-466d146e6517" />
+
 Android Keyboard for Android 13 and newer. 
 
 Developer notes:
