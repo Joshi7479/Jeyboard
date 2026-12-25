@@ -18,11 +18,15 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.*
+import android.graphics.Color
+import android.widget.FrameLayout
+import androidx.core.widget.doAfterTextChanged
 
 class MainActivity : AppCompatActivity() {
     private val sharedPref: SharedPreferences by lazy {
         getSharedPreferences("keyboard_prefs", Context.MODE_PRIVATE)
     }
+    private val hexRegex = Regex("^#?[0-9A-Fa-f]{6}$")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
@@ -33,6 +37,16 @@ class MainActivity : AppCompatActivity() {
 
         findViewById<Button>(R.id.btnSelect).setOnClickListener {
             getSystemService(InputMethodManager::class.java).showInputMethodPicker()
+        }
+
+        findViewById<Button>(R.id.settings).setOnClickListener {
+            findViewById<LinearLayout>(R.id.settings_layout).visibility = View.VISIBLE
+            findViewById<LinearLayout>(R.id.main).visibility = View.GONE
+        }
+
+        findViewById<Button>(R.id.settingsdone).setOnClickListener {
+            findViewById<LinearLayout>(R.id.settings_layout).visibility = View.GONE
+            findViewById<LinearLayout>(R.id.main).visibility = View.VISIBLE
         }
 
         findViewById<Button>(R.id.qwerty).setOnClickListener {
@@ -112,8 +126,86 @@ class MainActivity : AppCompatActivity() {
                 Toast.makeText(this, "Suggestions are now deactivated", Toast.LENGTH_SHORT).show()
             }
         }
-    }
 
+        findViewById<Button>(R.id.colors).setOnClickListener {
+            findViewById<LinearLayout>(R.id.main).visibility = View.GONE
+            findViewById<LinearLayout>(R.id.color_layout).visibility = View.VISIBLE
+        }
+
+        val keyhexInput = findViewById<EditText>(R.id.keyhexInput)
+        val keycolorPreview = findViewById<View>(R.id.keycolorPreview)
+        val numberkeyhexInput = findViewById<EditText>(R.id.numberkeyhexInput)
+        val numberkeycolorPreview = findViewById<View>(R.id.numberkeycolorPreview)
+        val backgroundhexInput = findViewById<EditText>(R.id.backgroundhexInput)
+        val backgroundcolorPreview = findViewById<View>(R.id.backgroundcolorPreview)
+        val texthexInput = findViewById<EditText>(R.id.texthexInput)
+        val textcolorPreview = findViewById<View>(R.id.textcolorPreview)
+
+        keyhexInput.doAfterTextChanged { text ->
+            val input = text.toString()
+
+            if (hexRegex.matches(input)) {
+                val color = Color.parseColor("#" + input.removePrefix("#"))
+                keycolorPreview.setBackgroundColor(color)
+                sharedPref.edit().putInt("key", color).apply()
+                keyhexInput.error = null
+            } else if (input.removePrefix("#").length >= 6) {
+                keyhexInput.error = "Wrong Hexcode"
+            } else {
+                keyhexInput.error = null
+            }
+        }
+
+        numberkeyhexInput.doAfterTextChanged { text ->
+            val input = text.toString()
+
+            if (hexRegex.matches(input)) {
+                val color = Color.parseColor("#" + input.removePrefix("#"))
+                numberkeycolorPreview.setBackgroundColor(color)
+                sharedPref.edit().putInt("numberkey", color).apply()
+                numberkeyhexInput.error = null
+            } else if (input.removePrefix("#").length >= 6) {
+                numberkeyhexInput.error = "Wrong Hexcode"
+            } else {
+                numberkeyhexInput.error = null
+            }
+        }
+
+        backgroundhexInput.doAfterTextChanged { text ->
+            val input = text.toString()
+
+            if (hexRegex.matches(input)) {
+                val color = Color.parseColor("#" + input.removePrefix("#"))
+                backgroundcolorPreview.setBackgroundColor(color)
+                sharedPref.edit().putInt("background", color).apply()
+                backgroundhexInput.error = null
+            } else if (input.removePrefix("#").length >= 6) {
+                backgroundhexInput.error = "Wrong Hexcode"
+            } else {
+                backgroundhexInput.error = null
+            }
+        }
+
+        texthexInput.doAfterTextChanged { text ->
+            val input = text.toString()
+
+            if (hexRegex.matches(input)) {
+                val color = Color.parseColor("#" + input.removePrefix("#"))
+                textcolorPreview.setBackgroundColor(color)
+                sharedPref.edit().putInt("text", color).apply()
+                texthexInput.error = null
+            } else if (input.removePrefix("#").length >= 6) {
+                texthexInput.error = "Wrong Hexcode"
+            } else {
+                texthexInput.error = null
+            }
+        }
+
+        findViewById<Button>(R.id.done).setOnClickListener {
+            findViewById<LinearLayout>(R.id.main).visibility = View.VISIBLE
+            findViewById<LinearLayout>(R.id.color_layout).visibility = View.GONE
+        }
+    }
 
     fun View.showKeyboard(delayMillis: Long = 2000L) {
         requestFocus()

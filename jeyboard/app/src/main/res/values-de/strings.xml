@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activate">1. Aktiviere Jeyboard</string>
+    <string name="choose">2. Wähle Jeyboard aus</string>
+    <string name="tryit">3. Probiere es aus</string>
+    <string name="customise">Individualisiere dein Jeyboard</string>
+    <string name="credits">Wortlisten: aosp-dictonaries von Helium 314\nGeschrieben von Joshi7479 in Kotlin.\nhttps://joshi7479.fyi/de/projects/other/jeyboard.html</string>
+    <string name="keyhint">Tastenfarbe (Primär) (#RRGGBB)</string>
+    <string name="keypreview">Vorschau der primären Tastenfarbe</string>
+    <string name="secondarykeyhint">Tastenfarbe (Sekundär) (#RRGGBB)</string>
+    <string name="secondarykeypreview">Vorschau der sekundären Tastenfarbe</string>
+    <string name="backgroundhint">Hintergrundfarbe (#RRGGBB)</string>
+    <string name="backgroundpreview">Vorschau der Hintergrundfarbe</string>
+    <string name="texthint">Textfarbe (#RRGGBB)</string>
+    <string name="textpreview">Vorschau der Textfarbe</string>
+    <string name="done">Fertig!</string>
+    <string name="layout_settings">Layout Einstellungen</string>
+    <string name="device">Layout nach Gerätesprache einstellen</string>
+    <string name="modes">Modie</string>
+    <string name="coding">Coding-Modus ein-/ausschalten</string>
+    <string name="vibration">Vibrationen ein-/ausschalten</string>
+    <string name="more_customising">Mehr Individualisierungen</string>
+    <string name="suggestion">Textvorschläge ein-/ausschalten</string>
+    <string name="colors">Farben anpassen</string>
+</resources>

@@ -1,3 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">JBrowse</string>
+    <string name="activate">1. Activate Jeyboard</string>
+    <string name="choose">2. Choose Jeyboard</string>
+    <string name="tryit">3. Try it</string>
+    <string name="customise">Customise your Jeyboard</string>
+    <string name="credits">Wordlists: aosp-dictonaries by Helium 314\nMade by Joshi7479 in Kotlin.\nhttps://joshi7479.fyi/projects/other/jeyboard.html</string>
+    <string name="keyhint">Key color (primary) (#RRGGBB)</string>
+    <string name="keypreview">Preview for the primary key color</string>
+    <string name="secondarykeyhint">Key color (secondary) (#RRGGBB)</string>
+    <string name="secondarykeypreview">Preview for the secondary key color</string>
+    <string name="backgroundhint">Background color (#RRGGBB)</string>
+    <string name="backgroundpreview">Preview for the background color</string>
+    <string name="texthint">Text color (#RRGGBB)</string>
+    <string name="textpreview">Preview for the text color</string>
+    <string name="done">Done!</string>
+    <string name="layout_settings">Layout settings</string>
+    <string name="device">Use device language for layout</string>
+    <string name="modes">Modes</string>
+    <string name="coding">Toggle coding mode</string>
+    <string name="vibration">Toggle vibrations</string>
+    <string name="more_customising">More customising</string>
+    <string name="suggestion">Toggle suggestions</string>
+    <string name="colors">Customise colors</string>
 </resources>

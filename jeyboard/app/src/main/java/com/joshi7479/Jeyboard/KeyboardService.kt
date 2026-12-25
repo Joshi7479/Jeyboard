@@ -41,6 +41,7 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import com.google.android.material.button.MaterialButton
 
 import android.widget.Toast
+import androidx.fragment.app.Fragment
 
 class KeyboardService : InputMethodService() {
 
@@ -69,6 +70,10 @@ class KeyboardService : InputMethodService() {
     private var repeatCount = 0
     private var stringbeforecursor = ""
     private var allCaps = false
+    private var appliedColors = emptyList<Int>()
+
+    private fun readColors() =
+        listOf("background", "text", "key", "numberkey").map { sharedPref.getInt(it, 0) }
 
     private val deleteRunnable = object : Runnable {
         override fun run() {
@@ -90,6 +95,7 @@ class KeyboardService : InputMethodService() {
         keyboardView = LayoutInflater.from(themed).inflate(R.layout.keyboard_view, null)
         letterKeys.clear()
         isShifted = false
+        appliedColors = readColors()
         setupKeys(keyboardView as ViewGroup)
         slots = listOf(R.id.slot1, R.id.slot2, R.id.slot3).map { id ->
             keyboardView.findViewById<TextView>(id).apply {
@@ -111,11 +117,32 @@ class KeyboardService : InputMethodService() {
             insets
         }
 
+        val copyButton = keyboardView.findViewById<TextView>(R.id.copy)
+        val pasteButton = keyboardView.findViewById<TextView>(R.id.clipboard)
+
+        copyButton.setOnClickListener {
+            val ic = currentInputConnection ?: return@setOnClickListener
+            val selectedText = ic.getSelectedText(0)?.toString()
+            if (!selectedText.isNullOrEmpty()) {
+                this.copyToClipboard(selectedText)
+            }
+        }
+
+        pasteButton.setOnClickListener {
+            val ic = currentInputConnection ?: return@setOnClickListener
+            val pastedText = this.pasteFromClipboard()
+
+            if (!pastedText.isNullOrEmpty()) {
+                ic.commitText(pastedText, 1)
+            }
+        }
+
         return keyboardView
     }
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
+        if (readColors() != appliedColors) setInputView(onCreateInputView())
         useDeviceSettings = sharedPref.getBoolean("use_device_settings", true)
         val deviceLanguage = Resources.getSystem().configuration.locales[0].language
         vibration_is_active = sharedPref.getBoolean("vibmode", true)
@@ -184,12 +211,23 @@ class KeyboardService : InputMethodService() {
 
 
     private fun setupKeys(group: ViewGroup) {
+        val background = sharedPref.getInt("background", 0)
+        if (background != 0) keyboardView.setBackgroundColor(background)
+        val text = sharedPref.getInt("text", 0)
+        val key = sharedPref.getInt("key", 0)
+        val numberkey = sharedPref.getInt("numberkey", 0)
         for (i in 0 until group.childCount) {
             when (val child = group.getChildAt(i)) {
                 is Button -> {
                     child.setOnClickListener {
                         if (vibration_is_active) vibrateKey()
                         onKey(child)
+                    }
+                    if (text != 0) child.setTextColor(text)
+                    if (child.tag == "number") {
+                        if (numberkey != 0) child.setBackgroundColor(numberkey)
+                    } else if (key != 0) {
+                        child.setBackgroundColor(key)
                     }
                     val extra = longPressChars[child.text.toString()]
                     if (extra != null) {
@@ -220,32 +258,22 @@ class KeyboardService : InputMethodService() {
                             allCaps = !allCaps
                             isShifted = allCaps
                             child.setText(if (allCaps) "⇪" else "⇧")
+                            for (key in letterKeys) {
+                                val char = key.text.first()
+                                key.text = (if (allCaps) char.uppercaseChar() else char.lowercaseChar()).toString()
+                            }
                             true
                         }
+                    } else if (child.tag == "space") {
+                        child.setOnTouchListener(SpaceCursorTouchListener(this))
                     }
                     if (child.tag == null) letterKeys.add(child)
                 }
-                is ViewGroup -> setupKeys(child)
-            }
-        }
-
-        val copyButton = keyboardView.findViewById<TextView>(R.id.copy)
-        val pasteButton = keyboardView.findViewById<TextView>(R.id.clipboard)
-
-        copyButton.setOnClickListener {
-            val ic = currentInputConnection ?: return@setOnClickListener
-            val selectedText = ic.getSelectedText(0)?.toString()
-            if (!selectedText.isNullOrEmpty()) {
-                this.copyToClipboard(selectedText)
-            }
-        }
-
-        pasteButton.setOnClickListener {
-            val ic = currentInputConnection ?: return@setOnClickListener
-            val pastedText = this.pasteFromClipboard()
-
-            if (!pastedText.isNullOrEmpty()) {
-                ic.commitText(pastedText, 1)
+                is TextView -> if (text != 0) child.setTextColor(text)
+                is ViewGroup -> {
+                    if (background != 0) child.setBackgroundColor(background)
+                    setupKeys(child)
+                }
             }
         }
     }
