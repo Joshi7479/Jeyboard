@@ -36,6 +36,9 @@ import android.view.ContextThemeWrapper
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.inputmethod.InputConnection
+import android.widget.PopupWindow
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import com.google.android.material.button.MaterialButton
 
 import android.widget.Toast
 
@@ -65,6 +68,7 @@ class KeyboardService : InputMethodService() {
     private val handler = Handler(Looper.getMainLooper())
     private var repeatCount = 0
     private var stringbeforecursor = ""
+    private var allCaps = false
 
     private val deleteRunnable = object : Runnable {
         override fun run() {
@@ -96,6 +100,10 @@ class KeyboardService : InputMethodService() {
             }
         }
 
+        keyboardView.findViewById<View>(R.id.period).setOnLongClickListener {
+            showPunctuation(it)
+            true
+        }
 
         ViewCompat.setOnApplyWindowInsetsListener(keyboardView) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -207,6 +215,13 @@ class KeyboardService : InputMethodService() {
                             }
                             true
                         }
+                    } else if (child.tag == "shift") {
+                        child.setOnLongClickListener {
+                            allCaps = !allCaps
+                            isShifted = allCaps
+                            child.setText(if (allCaps) "⇪" else "⇧")
+                            true
+                        }
                     }
                     if (child.tag == null) letterKeys.add(child)
                 }
@@ -251,7 +266,11 @@ class KeyboardService : InputMethodService() {
         val input = currentInputConnection ?: return
 
         when (key.tag) {
-            "shift" -> setShift(!isShifted)
+            "shift" -> {
+                setShift(!isShifted)
+                allCaps = false
+                key.text = "⇧"
+            }
             "delete" -> sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
             "space" -> input.commitText(" ", 1)
             "language" -> switchLanguage(if (language == "de") "en" else "de")
@@ -262,14 +281,14 @@ class KeyboardService : InputMethodService() {
                     key.text = "AB"
                 } else {
                     setLayout(currentLayout)
-                    key.text = "123"
+                    key.text = "12"
                 }
             }
             "enter" -> {
                 if (!sendDefaultEditorAction(true)) input.commitText("\n", 1)
             }
             else -> {
-                if (tags.contains(key.text) && input.getTextBeforeCursor(1, 0)?.toString() == " ") {
+                if (tags.contains(key.text) && input.getTextBeforeCursor(1, 0)?.toString() == " " && suggestionsOn) {
                     input.beginBatchEdit()
                     input.deleteSurroundingText(1, 0)
                     input.commitText(key.text, 1)
@@ -278,7 +297,7 @@ class KeyboardService : InputMethodService() {
                 } else {
                     input.commitText(key.text, 1)
                 }
-                if (isShifted) setShift(false)
+                if (isShifted && !allCaps) setShift(false)
             }
         }
     }
@@ -295,8 +314,49 @@ class KeyboardService : InputMethodService() {
         return text?.toString().orEmpty()
     }
 
+    private fun showPunctuation(anchor: View) {
+        val bar = LinearLayout(anchor.context).apply {
+            setBackgroundResource(R.color.background)
+            elevation = 8f
+        }
+        val popup = PopupWindow(bar, WRAP_CONTENT, WRAP_CONTENT).apply {
+            isOutsideTouchable = true
+        }
+
+        val width = (40 * anchor.resources.displayMetrics.density).toInt()
+
+        val inflater = LayoutInflater.from(anchor.context)
+        val input = currentInputConnection ?: return
+
+        for (symbol in listOf(",", "?", "!", ":", "/", "\\")) {
+            val key = inflater.inflate(R.layout.popout_key, bar, false) as MaterialButton
+            key.text = symbol
+            key.layoutParams = LinearLayout.LayoutParams(width, anchor.height)
+            key.setOnClickListener {
+                if (tags.contains(key.text) && input.getTextBeforeCursor(1, 0)?.toString() == " " && suggestionsOn) {
+                    input.beginBatchEdit()
+                    input.deleteSurroundingText(1, 0)
+                    input.commitText(key.text, 1)
+                    input.commitText(" ", 1)
+                    input.endBatchEdit()
+                } else {
+                    input.commitText(key.text, 1)
+                }
+            }
+            bar.addView(key)
+        }
+
+        bar.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+        popup.showAsDropDown(
+            anchor,
+            (anchor.width - bar.measuredWidth) / 2,
+            -(anchor.height + bar.measuredHeight)
+        )
+    }
+
     private fun setShift(shifted: Boolean) {
         isShifted = shifted
+        allCaps = false
         for (key in letterKeys) {
             val char = key.text.first()
             key.text = (if (shifted) char.uppercaseChar() else char.lowercaseChar()).toString()
