@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Bundle
+import android.os.Debug
 import android.provider.Settings
 import android.util.Log
 import android.view.View
@@ -11,6 +12,7 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -64,6 +66,50 @@ class MainActivity : AppCompatActivity() {
                 sharedPref.edit().putBoolean("devmode", false).apply()
                 findViewById<Button>(R.id.devmode).setBackgroundColor(0xFFF00000.toInt())
                 findViewById<EditText>(R.id.tryit).showKeyboard()
+            }
+        }
+
+        if (sharedPref.getBoolean("vibmode", true)) {
+            findViewById<Button>(R.id.vibmode).setBackgroundColor(0xFF00F000.toInt())
+        } else {
+            findViewById<Button>(R.id.vibmode).setBackgroundColor(0xFFF00000.toInt())
+        }
+
+        findViewById<Button>(R.id.vibmode).setOnClickListener {
+            if (!sharedPref.getBoolean("vibmode", false)) {
+                findViewById<EditText>(R.id.tryit).hideKeyboard()
+                sharedPref.edit().putBoolean("vibmode", true).apply()
+                findViewById<Button>(R.id.vibmode).setBackgroundColor(0xFF00F000.toInt())
+                findViewById<EditText>(R.id.tryit).showKeyboard()
+                Toast.makeText(this, "Vibrations are now activated", Toast.LENGTH_SHORT).show()
+            } else {
+                findViewById<EditText>(R.id.tryit).hideKeyboard()
+                sharedPref.edit().putBoolean("vibmode", false).apply()
+                findViewById<Button>(R.id.vibmode).setBackgroundColor(0xFFF00000.toInt())
+                findViewById<EditText>(R.id.tryit).showKeyboard()
+                Toast.makeText(this, "Vibrations are now deactivated", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        if (sharedPref.getBoolean("suggestion", true)) {
+            findViewById<Button>(R.id.suggestions).setBackgroundColor(0xFF00F000.toInt())
+        } else {
+            findViewById<Button>(R.id.suggestions).setBackgroundColor(0xFFF00000.toInt())
+        }
+
+        findViewById<Button>(R.id.suggestions).setOnClickListener {
+            if (!sharedPref.getBoolean("suggestion", false)) {
+                findViewById<EditText>(R.id.tryit).hideKeyboard()
+                sharedPref.edit().putBoolean("suggestion", true).apply()
+                findViewById<Button>(R.id.suggestions).setBackgroundColor(0xFF00F000.toInt())
+                findViewById<EditText>(R.id.tryit).showKeyboard()
+                Toast.makeText(this, "Suggestions are now activated", Toast.LENGTH_SHORT).show()
+            } else {
+                findViewById<EditText>(R.id.tryit).hideKeyboard()
+                sharedPref.edit().putBoolean("suggestion", false).apply()
+                findViewById<Button>(R.id.suggestions).setBackgroundColor(0xFFF00000.toInt())
+                findViewById<EditText>(R.id.tryit).showKeyboard()
+                Toast.makeText(this, "Suggestions are now deactivated", Toast.LENGTH_SHORT).show()
             }
         }
     }

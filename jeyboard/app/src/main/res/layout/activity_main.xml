@@ -57,7 +57,23 @@
         style="@style/Buttons"
         android:backgroundTint="#F00000"
         android:id="@+id/devmode"
-        android:text="toggle coding mode"/>
+        android:text="Toggle coding mode"/>
+
+    <Button
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        style="@style/Buttons"
+        android:backgroundTint="#00F000"
+        android:id="@+id/vibmode"
+        android:text="Toggle vibrations"/>
+
+    <Button
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        style="@style/Buttons"
+        android:backgroundTint="#00F000"
+        android:id="@+id/suggestions"
+        android:text="Toggle text sugesstions"/>
 
     <EditText
         android:layout_width="match_parent"

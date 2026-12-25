@@ -33,7 +33,10 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.view.ContextThemeWrapper
+import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
+import android.view.inputmethod.InputConnection
+
 import android.widget.Toast
 
 class KeyboardService : InputMethodService() {
@@ -43,10 +46,12 @@ class KeyboardService : InputMethodService() {
     private var useDeviceSettings = true
     private lateinit var keyboardView: View
     private val longPressChars = mapOf("a" to "ä", "o" to "ö", "u" to "ü", "s" to "ß", "." to ",")
+    private val tags = listOf<String>("!", ".", ",", "?", ";", ":")
     private val sharedPref: SharedPreferences by lazy {
         getSharedPreferences("keyboard_prefs", Context.MODE_PRIVATE)
     }
     private var currentLayout = "qwertz"
+    private var vibration_is_active = true
 
     private val scope = MainScope()
     private var suggestJob: Job? = null
@@ -59,6 +64,7 @@ class KeyboardService : InputMethodService() {
     private lateinit var slots: List<TextView>
     private val handler = Handler(Looper.getMainLooper())
     private var repeatCount = 0
+    private var stringbeforecursor = ""
 
     private val deleteRunnable = object : Runnable {
         override fun run() {
@@ -81,12 +87,15 @@ class KeyboardService : InputMethodService() {
         letterKeys.clear()
         isShifted = false
         setupKeys(keyboardView as ViewGroup)
-
         slots = listOf(R.id.slot1, R.id.slot2, R.id.slot3).map { id ->
             keyboardView.findViewById<TextView>(id).apply {
-                setOnClickListener { pick(text.toString()) }
+                setOnClickListener {
+                    pick(text.toString())
+                    performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                }
             }
         }
+
 
         ViewCompat.setOnApplyWindowInsetsListener(keyboardView) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -101,6 +110,7 @@ class KeyboardService : InputMethodService() {
         super.onStartInputView(info, restarting)
         useDeviceSettings = sharedPref.getBoolean("use_device_settings", true)
         val deviceLanguage = Resources.getSystem().configuration.locales[0].language
+        vibration_is_active = sharedPref.getBoolean("vibmode", true)
 
         val layout = if (useDeviceSettings) {
             if (deviceLanguage == "de") "qwertz" else "qwerty"
@@ -109,11 +119,11 @@ class KeyboardService : InputMethodService() {
         }
 
         language = Resources.getSystem().configuration.locales[0].language
-
         setLayout(layout)
-        keyboardView.findViewById<Button>(R.id.numberbutton).text = "123"
-
-        suggestionsOn = info != null && suggestionsAllowed(info)
+        keyboardView.findViewById<Button>(R.id.numberbutton).text = "12"
+        suggestionsOn = info != null && suggestionsAllowed(info) && sharedPref.getBoolean("suggestion", true)
+        keyboardView.findViewById<LinearLayout>(R.id.suggestion_layout).visibility = if (suggestionsOn) View.VISIBLE else View.GONE
+        Log.d("Jeyboard", "Suggestionmode: $suggestionsOn")
         refresh()
         Log.d("Jeyboard", "${info?.packageName} inputType=0x${info?.inputType?.toString(16)}")
     }
@@ -169,10 +179,14 @@ class KeyboardService : InputMethodService() {
         for (i in 0 until group.childCount) {
             when (val child = group.getChildAt(i)) {
                 is Button -> {
-                    child.setOnClickListener { onKey(child) }
+                    child.setOnClickListener {
+                        if (vibration_is_active) vibrateKey()
+                        onKey(child)
+                    }
                     val extra = longPressChars[child.text.toString()]
                     if (extra != null) {
                         child.setOnLongClickListener {
+                            if (vibration_is_active) vibrateKey()
                             typeText(extra)
                             true
                         }
@@ -181,6 +195,7 @@ class KeyboardService : InputMethodService() {
                             when (event.actionMasked) {
                                 MotionEvent.ACTION_DOWN -> {
                                     v.isPressed = true
+                                    if (vibration_is_active) vibrateKey()
                                     stopDeleting()
                                     deleteOnce()
                                     handler.postDelayed(deleteRunnable, 400L)
@@ -220,6 +235,18 @@ class KeyboardService : InputMethodService() {
         }
     }
 
+    private fun vibrateKey() {
+        val vibrator = getSystemService(Context.VIBRATOR_SERVICE) as android.os.Vibrator
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            vibrator.vibrate(
+                android.os.VibrationEffect.createOneShot(60, android.os.VibrationEffect.DEFAULT_AMPLITUDE)
+            )
+        } else {
+            @Suppress("DEPRECATION")
+            vibrator.vibrate(60)
+        }
+    }
+
     private fun onKey(key: Button) {
         val input = currentInputConnection ?: return
 
@@ -242,7 +269,15 @@ class KeyboardService : InputMethodService() {
                 if (!sendDefaultEditorAction(true)) input.commitText("\n", 1)
             }
             else -> {
-                input.commitText(key.text, 1)
+                if (tags.contains(key.text) && input.getTextBeforeCursor(1, 0)?.toString() == " ") {
+                    input.beginBatchEdit()
+                    input.deleteSurroundingText(1, 0)
+                    input.commitText(key.text, 1)
+                    input.commitText(" ", 1)
+                    input.endBatchEdit()
+                } else {
+                    input.commitText(key.text, 1)
+                }
                 if (isShifted) setShift(false)
             }
         }
@@ -252,6 +287,12 @@ class KeyboardService : InputMethodService() {
         val output = if (isShifted) text.first().uppercaseChar().toString() else text
         currentInputConnection?.commitText(output, 1)
         if (isShifted) setShift(false)
+    }
+
+    fun textBeforeCursor(length: Int = 1): String {
+        val ic = currentInputConnection ?: return ""
+        val text = ic.getTextBeforeCursor(length, 0)
+        return text?.toString().orEmpty()
     }
 
     private fun setShift(shifted: Boolean) {
@@ -352,7 +393,7 @@ class KeyboardService : InputMethodService() {
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
-        stopDeleting() // falls die Tastatur während des Drückens verschwindet
+        stopDeleting()
         super.onFinishInputView(finishingInput)
     }
 }
