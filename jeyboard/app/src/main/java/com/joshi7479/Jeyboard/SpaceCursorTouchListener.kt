@@ -10,6 +10,7 @@ import android.view.View
 import android.view.ViewConfiguration
 import kotlin.math.abs
 import android.content.Context
+import android.content.SharedPreferences
 
 class SpaceCursorTouchListener(
     private val ime: InputMethodService
@@ -20,6 +21,9 @@ class SpaceCursorTouchListener(
     private var lastStepX = 0f
     private var cursorMode = false
     private var longPress: Runnable? = null
+    private val sharedPref: SharedPreferences by lazy {
+        ime.getSharedPreferences("keyboard_prefs", Context.MODE_PRIVATE)
+    }
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouch(v: View, event: MotionEvent): Boolean {
@@ -95,15 +99,10 @@ class SpaceCursorTouchListener(
     }
 
     private fun vibrateKey() {
-
+        val vibrate = sharedPref.getBoolean("vibmode", true)
         val vibrator = ime.getSystemService(Context.VIBRATOR_SERVICE) as android.os.Vibrator
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            vibrator.vibrate(
-                android.os.VibrationEffect.createOneShot(40, android.os.VibrationEffect.DEFAULT_AMPLITUDE)
-            )
-        } else {
-            @Suppress("DEPRECATION")
-            vibrator.vibrate(40)
-        }
+        if (vibrate) vibrator.vibrate(
+            android.os.VibrationEffect.createOneShot(40, android.os.VibrationEffect.DEFAULT_AMPLITUDE)
+        )
     }
 }

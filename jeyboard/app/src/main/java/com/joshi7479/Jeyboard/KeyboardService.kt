@@ -1,5 +1,6 @@
 package com.joshi7479.Jeyboard
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
 import android.content.res.Resources
@@ -29,19 +30,14 @@ import kotlinx.coroutines.withContext
 import java.io.IOException
 import android.content.ClipData
 import android.content.ClipboardManager
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.view.ContextThemeWrapper
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
-import android.view.inputmethod.InputConnection
 import android.widget.PopupWindow
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import com.google.android.material.button.MaterialButton
-
-import android.widget.Toast
-import androidx.fragment.app.Fragment
 
 class KeyboardService : InputMethodService() {
 
@@ -153,7 +149,11 @@ class KeyboardService : InputMethodService() {
             sharedPref.getString("layout", "qwertz") ?: "qwertz"
         }
 
-        language = Resources.getSystem().configuration.locales[0].language
+        if (!sharedPref.getBoolean("use_device_settings_for_lg", true)) {
+            language = sharedPref.getString("suggestion_lg", "en") ?: "en"
+        } else {
+            language = Resources.getSystem().configuration.locales[0].language
+        }
         setLayout(layout)
         keyboardView.findViewById<Button>(R.id.numberbutton).text = "12"
         suggestionsOn = info != null && suggestionsAllowed(info) && sharedPref.getBoolean("suggestion", true)
@@ -183,7 +183,7 @@ class KeyboardService : InputMethodService() {
         val qwertz = keyboardView.findViewById<LinearLayout>(R.id.qwertz_letter_layout)
         val qwerty = keyboardView.findViewById<LinearLayout>(R.id.qwerty_letter_layout)
         val numberview = keyboardView.findViewById<LinearLayout>(R.id.numberview)
-        var devmode = sharedPref.getBoolean("devmode", false)
+        val devmode = sharedPref.getBoolean("devmode", false)
 
         keyboardView.findViewById<LinearLayout>(R.id.devrow).visibility = if (devmode) View.VISIBLE else View.GONE
 
@@ -210,6 +210,7 @@ class KeyboardService : InputMethodService() {
     }
 
 
+    @SuppressLint("ClickableViewAccessibility")
     private fun setupKeys(group: ViewGroup) {
         val background = sharedPref.getInt("background", 0)
         if (background != 0) keyboardView.setBackgroundColor(background)
@@ -280,14 +281,9 @@ class KeyboardService : InputMethodService() {
 
     private fun vibrateKey() {
         val vibrator = getSystemService(Context.VIBRATOR_SERVICE) as android.os.Vibrator
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            vibrator.vibrate(
-                android.os.VibrationEffect.createOneShot(60, android.os.VibrationEffect.DEFAULT_AMPLITUDE)
-            )
-        } else {
-            @Suppress("DEPRECATION")
-            vibrator.vibrate(60)
-        }
+        vibrator.vibrate(
+            android.os.VibrationEffect.createOneShot(60, android.os.VibrationEffect.DEFAULT_AMPLITUDE)
+        )
     }
 
     private fun onKey(key: Button) {
@@ -315,6 +311,9 @@ class KeyboardService : InputMethodService() {
             "enter" -> {
                 if (!sendDefaultEditorAction(true)) input.commitText("\n", 1)
             }
+            "tab" -> {
+                input.commitText("    ", 1)
+            }
             else -> {
                 if (tags.contains(key.text) && input.getTextBeforeCursor(1, 0)?.toString() == " " && suggestionsOn) {
                     input.beginBatchEdit()
@@ -336,12 +335,6 @@ class KeyboardService : InputMethodService() {
         if (isShifted) setShift(false)
     }
 
-    fun textBeforeCursor(length: Int = 1): String {
-        val ic = currentInputConnection ?: return ""
-        val text = ic.getTextBeforeCursor(length, 0)
-        return text?.toString().orEmpty()
-    }
-
     private fun showPunctuation(anchor: View) {
         val bar = LinearLayout(anchor.context).apply {
             setBackgroundResource(R.color.background)
@@ -352,7 +345,6 @@ class KeyboardService : InputMethodService() {
         }
 
         val width = (40 * anchor.resources.displayMetrics.density).toInt()
-
         val inflater = LayoutInflater.from(anchor.context)
         val input = currentInputConnection ?: return
 
@@ -390,13 +382,6 @@ class KeyboardService : InputMethodService() {
             key.text = (if (shifted) char.uppercaseChar() else char.lowercaseChar()).toString()
         }
     }
-
-    private fun View.hideKeyboard() {
-        ViewCompat.getWindowInsetsController(this)
-            ?.hide(WindowInsetsCompat.Type.ime())
-    }
-
-
 
     private fun switchLanguage(lang: String) {
         language = lang

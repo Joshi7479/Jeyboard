@@ -74,6 +74,11 @@
 
         <com.google.android.material.button.MaterialButton
             style="@style/otherKeys"
+            android:tag="tab"
+            android:text="⇥" />
+
+        <com.google.android.material.button.MaterialButton
+            style="@style/otherKeys"
             android:text="{" />
 
         <com.google.android.material.button.MaterialButton
@@ -108,9 +113,6 @@
             style="@style/otherKeys"
             android:text="|" />
 
-        <com.google.android.material.button.MaterialButton
-            style="@style/otherKeys"
-            android:text=";" />
     </LinearLayout>
 
     <LinearLayout style="@style/Row">

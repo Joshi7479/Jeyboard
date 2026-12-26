@@ -63,6 +63,22 @@ class MainActivity : AppCompatActivity() {
             sharedPref.edit().putBoolean("use_device_settings", true).apply()
         }
 
+        findViewById<Button>(R.id.de).setOnClickListener {
+            sharedPref.edit().putBoolean("use_device_settings_for_lg", false).apply()
+            sharedPref.edit().putString("suggestion_lg", "de").apply()
+            Toast.makeText(this, "Textvorschläge auf Deutsch eingestellt", Toast.LENGTH_SHORT).show()
+        }
+
+        findViewById<Button>(R.id.en).setOnClickListener {
+            sharedPref.edit().putBoolean("use_device_settings_for_lg", false).apply()
+            sharedPref.edit().putString("suggestion_lg", "en").apply()
+            Toast.makeText(this, "Suggestion language set to English", Toast.LENGTH_SHORT).show()
+        }
+
+        findViewById<Button>(R.id.reset_lg).setOnClickListener {
+            sharedPref.edit().putBoolean("use_device_settings_for_lg", true).apply()
+        }
+
         if (sharedPref.getBoolean("devmode", false)) {
             findViewById<Button>(R.id.devmode).setBackgroundColor(0xFF00F000.toInt())
         } else {

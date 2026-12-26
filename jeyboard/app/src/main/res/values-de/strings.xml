@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">Jeyboard</string>
     <string name="activate">1. Aktiviere Jeyboard</string>
     <string name="choose">2. Wähle Jeyboard aus</string>
     <string name="tryit">3. Probiere es aus</string>
@@ -16,10 +17,12 @@
     <string name="done">Fertig!</string>
     <string name="layout_settings">Layout Einstellungen</string>
     <string name="device">Layout nach Gerätesprache einstellen</string>
-    <string name="modes">Modie</string>
+    <string name="modes">Modi</string>
     <string name="coding">Coding-Modus ein-/ausschalten</string>
     <string name="vibration">Vibrationen ein-/ausschalten</string>
     <string name="more_customising">Mehr Individualisierungen</string>
     <string name="suggestion">Textvorschläge ein-/ausschalten</string>
     <string name="colors">Farben anpassen</string>
+    <string name="suggestion_settings">Textvorschlagseinstellungen</string>
+    <string name="device_for_lg">Gerätesprache für Vorschläge verwenden</string>
 </resources>
