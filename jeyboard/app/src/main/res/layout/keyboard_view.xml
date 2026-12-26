@@ -307,6 +307,7 @@
             <com.google.android.material.button.MaterialButton
                 style="@style/Key"
                 android:layout_weight="1.5"
+                android:id="@+id/delete"
                 android:tag="delete"
                 android:text="⌫" />
         </LinearLayout>
@@ -636,8 +637,7 @@
 
         <com.google.android.material.button.MaterialButton
             style="@style/Key"
-            android:tag="language"
-            android:text="🌐" />
+            android:text="," />
 
         <com.google.android.material.button.MaterialButton
             style="@style/Key"

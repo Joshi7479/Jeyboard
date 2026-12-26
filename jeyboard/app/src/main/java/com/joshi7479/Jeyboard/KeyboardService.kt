@@ -30,6 +30,7 @@ import kotlinx.coroutines.withContext
 import java.io.IOException
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.graphics.Color
 import android.os.Handler
 import android.os.Looper
 import android.view.ContextThemeWrapper
@@ -37,6 +38,7 @@ import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.widget.PopupWindow
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import androidx.core.content.ContextCompat
 import com.google.android.material.button.MaterialButton
 
 class KeyboardService : InputMethodService() {
@@ -107,6 +109,11 @@ class KeyboardService : InputMethodService() {
             true
         }
 
+        keyboardView.findViewById<Button>(R.id.delete).setOnClickListener {
+            val input = currentInputConnection ?: false
+
+        }
+
         ViewCompat.setOnApplyWindowInsetsListener(keyboardView) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.updatePadding(bottom = bars.bottom)
@@ -158,9 +165,10 @@ class KeyboardService : InputMethodService() {
         keyboardView.findViewById<Button>(R.id.numberbutton).text = "12"
         suggestionsOn = info != null && suggestionsAllowed(info) && sharedPref.getBoolean("suggestion", true)
         keyboardView.findViewById<LinearLayout>(R.id.suggestion_layout).visibility = if (suggestionsOn) View.VISIBLE else View.GONE
-        Log.d("Jeyboard", "Suggestionmode: $suggestionsOn")
+        Log.d("JeyboardLog", "Suggestionmode: $suggestionsOn")
         refresh()
-        Log.d("Jeyboard", "${info?.packageName} inputType=0x${info?.inputType?.toString(16)}")
+        Log.d("JeyboardLog", "${info?.packageName} inputType=0x${info?.inputType?.toString(16)}")
+        Log.d("JeyboardLog", "Suggestion language: $language")
     }
 
     override fun onUpdateSelection(
@@ -186,15 +194,13 @@ class KeyboardService : InputMethodService() {
         val devmode = sharedPref.getBoolean("devmode", false)
 
         keyboardView.findViewById<LinearLayout>(R.id.devrow).visibility = if (devmode) View.VISIBLE else View.GONE
-
         qwertz.isVisible = layout == "qwertz"
         qwerty.isVisible = layout == "qwerty"
         numberview.isVisible = layout == "numbers"
-
         if (layout != "numbers") currentLayout = layout
     }
 
-    private fun Context.copyToClipboard(text: String, label: String = "Kopierter Text") {
+    private fun Context.copyToClipboard(text: String, label: String = "copied text") {
         val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         val clip = ClipData.newPlainText(label, text)
         clipboard.setPrimaryClip(clip)
@@ -207,6 +213,18 @@ class KeyboardService : InputMethodService() {
 
         val item = clipboard.primaryClip?.getItemAt(0)
         return item?.coerceToText(this)?.toString()
+    }
+
+    private fun deleteLastWord() {
+        val input = currentInputConnection ?: return
+        if (!input.getSelectedText(0).isNullOrEmpty()) {
+            input.commitText("", 1)
+            return
+        }
+        val before = input.getTextBeforeCursor(100, 0)?.toString() ?: return
+        val wordStart = before.trimEnd().indexOfLast { it.isWhitespace() } + 1
+        val count = before.length - wordStart
+        if (count > 0) input.deleteSurroundingText(count, 0)
     }
 
 
@@ -238,16 +256,32 @@ class KeyboardService : InputMethodService() {
                             true
                         }
                     } else if (child.tag == "delete") {
+                        val threshold = 24 * resources.displayMetrics.density
+                        var startX = 0f
+                        var swiped = false
                         child.setOnTouchListener { v, event ->
                             when (event.actionMasked) {
                                 MotionEvent.ACTION_DOWN -> {
                                     v.isPressed = true
                                     if (vibration_is_active) vibrateKey()
+                                    startX = event.x
+                                    swiped = false
                                     stopDeleting()
-                                    deleteOnce()
                                     handler.postDelayed(deleteRunnable, 400L)
                                 }
-                                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                                MotionEvent.ACTION_MOVE -> {
+                                    if (!swiped && startX - event.x > threshold) {
+                                        swiped = true
+                                        stopDeleting()
+                                        deleteLastWord()
+                                    }
+                                }
+                                MotionEvent.ACTION_UP -> {
+                                    v.isPressed = false
+                                    if (!swiped && repeatCount == 0) deleteOnce()
+                                    stopDeleting()
+                                }
+                                MotionEvent.ACTION_CANCEL -> {
                                     v.isPressed = false
                                     stopDeleting()
                                 }
@@ -365,6 +399,25 @@ class KeyboardService : InputMethodService() {
             }
             bar.addView(key)
         }
+        val cancel = inflater.inflate(R.layout.popout_key, bar, false) as MaterialButton
+        cancel.text = "X"
+        cancel.setOnClickListener {
+            popup.dismiss()
+        }
+        val cancelcolor = sharedPref.getInt("background", 0)
+        val canceltextcolor = sharedPref.getInt("key", 0)
+        if (cancelcolor == 0) {
+            cancel.setBackgroundColor(ContextCompat.getColor(this, R.color.background))
+        } else {
+            cancel.setBackgroundColor(cancelcolor)
+        }
+        if (canceltextcolor == 0) {
+            cancel.setTextColor(ContextCompat.getColor(this, R.color.black))
+        } else {
+            cancel.setTextColor(canceltextcolor)
+        }
+        cancel.layoutParams = LinearLayout.LayoutParams(width, anchor.height)
+        bar.addView(cancel)
 
         bar.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
         popup.showAsDropDown(
