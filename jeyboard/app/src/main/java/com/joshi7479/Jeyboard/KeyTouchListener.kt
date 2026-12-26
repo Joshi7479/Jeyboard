@@ -11,10 +11,9 @@ class KeyTouchListener(
     context: Context,
     private val onTap: () -> Unit,
     private val onSwipe: (Swipe) -> Unit
+
 ) : View.OnTouchListener {
-
     private val threshold = 24 * context.resources.displayMetrics.density
-
     private var startX = 0f
     private var startY = 0f
     private var swiped = false

@@ -30,7 +30,6 @@ import kotlinx.coroutines.withContext
 import java.io.IOException
 import android.content.ClipData
 import android.content.ClipboardManager
-import android.graphics.Color
 import android.os.Handler
 import android.os.Looper
 import android.view.ContextThemeWrapper
@@ -53,7 +52,7 @@ class KeyboardService : InputMethodService() {
         getSharedPreferences("keyboard_prefs", Context.MODE_PRIVATE)
     }
     private var currentLayout = "qwertz"
-    private var vibration_is_active = true
+    private var vibrationIsActive = true
 
     private val scope = MainScope()
     private var suggestJob: Job? = null
@@ -109,11 +108,6 @@ class KeyboardService : InputMethodService() {
             true
         }
 
-        keyboardView.findViewById<Button>(R.id.delete).setOnClickListener {
-            val input = currentInputConnection ?: false
-
-        }
-
         ViewCompat.setOnApplyWindowInsetsListener(keyboardView) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.updatePadding(bottom = bars.bottom)
@@ -148,7 +142,7 @@ class KeyboardService : InputMethodService() {
         if (readColors() != appliedColors) setInputView(onCreateInputView())
         useDeviceSettings = sharedPref.getBoolean("use_device_settings", true)
         val deviceLanguage = Resources.getSystem().configuration.locales[0].language
-        vibration_is_active = sharedPref.getBoolean("vibmode", true)
+        vibrationIsActive = sharedPref.getBoolean("vibmode", true)
 
         val layout = if (useDeviceSettings) {
             if (deviceLanguage == "de") "qwertz" else "qwerty"
@@ -239,7 +233,7 @@ class KeyboardService : InputMethodService() {
             when (val child = group.getChildAt(i)) {
                 is Button -> {
                     child.setOnClickListener {
-                        if (vibration_is_active) vibrateKey()
+                        if (vibrationIsActive) vibrateKey()
                         onKey(child)
                     }
                     if (text != 0) child.setTextColor(text)
@@ -251,7 +245,7 @@ class KeyboardService : InputMethodService() {
                     val extra = longPressChars[child.text.toString()]
                     if (extra != null) {
                         child.setOnLongClickListener {
-                            if (vibration_is_active) vibrateKey()
+                            if (vibrationIsActive) vibrateKey()
                             typeText(extra)
                             true
                         }
@@ -263,7 +257,7 @@ class KeyboardService : InputMethodService() {
                             when (event.actionMasked) {
                                 MotionEvent.ACTION_DOWN -> {
                                     v.isPressed = true
-                                    if (vibration_is_active) vibrateKey()
+                                    if (vibrationIsActive) vibrateKey()
                                     startX = event.x
                                     swiped = false
                                     stopDeleting()

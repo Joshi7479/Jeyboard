@@ -1,12 +1,11 @@
 package com.joshi7479.Jeyboard
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Bundle
-import android.os.Debug
 import android.provider.Settings
-import android.util.Log
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.Button
@@ -16,10 +15,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.*
 import android.graphics.Color
-import android.widget.FrameLayout
 import androidx.core.widget.doAfterTextChanged
 
 class MainActivity : AppCompatActivity() {
@@ -27,6 +23,7 @@ class MainActivity : AppCompatActivity() {
         getSharedPreferences("keyboard_prefs", Context.MODE_PRIVATE)
     }
     private val hexRegex = Regex("^#?[0-9A-Fa-f]{6}$")
+    @SuppressLint("UseKtx")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
