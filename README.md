@@ -10,14 +10,14 @@ A less anoying keyboard in a realy early state.
 I wanted to build my own Keyboard with only the basic features, so I made it!
 
 Features:
--Numberrow
--Optional coding row
--Haptics
--Effects
--Suggestions (in German & English)
--Copy & Paste Button
--Detailed settings
--Support for qwertz and qwerty layout
+-Numberrow <br>
+-Optional coding row <br>
+-Haptics <br>
+-Effects <br>
+-Suggestions (in German & English) <br>
+-Copy & Paste Button <br>
+-Detailed settings <br>
+-Support for qwertz and qwerty layout <br>
 -clean design
 
 Note: This project is in a really early state! It may be hard to type because other keyboards learn how you write and help you, this one doesn't!
