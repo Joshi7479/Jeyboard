@@ -4,8 +4,8 @@
     <string name="activate">1. Aktiviere Jeyboard</string>
     <string name="choose">2. Wähle Jeyboard aus</string>
     <string name="tryit">3. Probiere es aus</string>
-    <string name="customise">Individualisiere dein Jeyboard</string>
-    <string name="credits">Wortlisten: aosp-dictonaries von Helium 314\nGeschrieben von Joshi7479 in Kotlin.\nhttps://joshi7479.fyi/de/projects/other/jeyboard.html</string>
+    <string name="customise">4. Individualisiere dein Jeyboard</string>
+    <string name="credits">Wortlisten: aosp-dictonaries von Helium 314</string>
     <string name="keyhint">Tastenfarbe (Primär) (#RRGGBB)</string>
     <string name="keypreview">Vorschau der primären Tastenfarbe</string>
     <string name="secondarykeyhint">Tastenfarbe (Sekundär) (#RRGGBB)</string>
@@ -34,5 +34,9 @@
     <string name="both_fields">Bitte beide Felder ausfüllen!</string>
     <string name="shortcut_hint">Shortcut (z.B. /addr) (wenn das / fehlt, wird es hinzugefügt)</string>
     <string name="shortcut_hint_two">Text</string>
-    <string name="vib_time">Wie lange sollen die Vibrationen seien (in ms)? (Standard = 60ms)</string>
+    <string name="vib_time">Wie lange sollen die Vibrationen sein (in ms)? (Standard = 60ms)</string>
+    <string name="madebyme">\nMade by Joshi7479 in Kotlin.\nhttps://joshi7479.fyi/de/projects/other/jeyboard.html</string>
+    <string name="fade_colors">Tasten leuchten beim antippen bunt</string>
+    <string name="fade_time">Wie lange soll der Farbwechsel sein (in ms)? (Standard = 250ms)</string>
+
 </resources>

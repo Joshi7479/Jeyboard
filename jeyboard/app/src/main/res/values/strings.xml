@@ -4,8 +4,8 @@
     <string name="activate">1. Activate Jeyboard</string>
     <string name="choose">2. Choose Jeyboard</string>
     <string name="tryit">3. Try it</string>
-    <string name="customise">Customise your Jeyboard</string>
-    <string name="credits">Wordlists: aosp-dictonaries by Helium 314\nMade by Joshi7479 in Kotlin.\nhttps://joshi7479.fyi/projects/other/jeyboard.html</string>
+    <string name="customise">4. Customise your Jeyboard</string>
+    <string name="credits">Wordlists: aosp-dictonaries by Helium 314</string>
     <string name="keyhint">Key color (primary) (#RRGGBB)</string>
     <string name="keypreview">Preview for the primary key color</string>
     <string name="secondarykeyhint">Key color (secondary) (#RRGGBB)</string>
@@ -35,4 +35,7 @@
     <string name="shortcut_hint">Shortcut (e.g. /addr) (if / is missing, it will be added)</string>
     <string name="shortcut_hint_two">text</string>
     <string name="vib_time">Choose how long the vibrations should be (in ms) (standard is 60ms)</string>
+    <string name="madebyme">\nMade by Joshi7479 in Kotlin.\nhttps://joshi7479.fyi/projects/other/jeyboard.html</string>
+    <string name="fade_colors">Let keys blink color full on click</string>
+    <string name="fade_time">Choose how long the color change should be (in ms) (standard is 250ms)</string>
 </resources>

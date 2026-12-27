@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.graphics.Color
+import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
@@ -176,9 +177,39 @@ class MainActivity : AppCompatActivity() {
         val texthexInput = findViewById<EditText>(R.id.texthexInput)
         val textcolorPreview = findViewById<View>(R.id.textcolorPreview)
         val slider = findViewById<Slider>(R.id.slider)
+        val fadeTime = findViewById<Slider>(R.id.slider_color)
+        val credits = findViewById<TextView>(R.id.credits)
+        val madebyme = findViewById<TextView>(R.id.madebyme)
+        val blink = findViewById<Button>(R.id.fade_colors)
+
+
+        blink.setBackgroundColor(Color.parseColor(if (!sharedPref.getBoolean("fadeColors", false)) "#F00000" else "#00F000"))
+
+        blink.setOnClickListener {
+            val oldval = sharedPref.getBoolean("fadeColors", false)
+            sharedPref.edit().putBoolean("fadeColors", !oldval).apply()
+            blink.setBackgroundColor(Color.parseColor(if (oldval) "#F00000" else "#00F000"))
+        }
+
+        credits.setOnClickListener {
+            val url = "https://codeberg.org/Helium314/aosp-dictionaries/src/branch/main/wordlists?trans-rights=human-rights"
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+            startActivity(intent)
+        }
+
+        madebyme.setOnClickListener {
+            val url = if (sharedPref.getString("suggestion_lg", "en") == "de") "https://joshi7479.fyi/de/projects/other/jeyboard.html" else "https://joshi7479.fyi/projects/other/jeyboard.html"
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+            startActivity(intent)
+        }
 
         slider.addOnChangeListener { slider, value, fromUser ->
             sharedPref.edit().putFloat("vibtime", value).apply()
+            vibrateKey(value.toLong())
+        }
+
+        fadeTime.addOnChangeListener { slider, value, fromUser ->
+            sharedPref.edit().putFloat("fadeTime", value).apply()
         }
 
         keyhexInput.doAfterTextChanged { text ->
@@ -328,6 +359,13 @@ class MainActivity : AppCompatActivity() {
             }
             .setNegativeButton(getString(R.string.cancel), null)
             .show()
+    }
+
+    private fun vibrateKey(time: Long) {
+        val vibrator = getSystemService(Context.VIBRATOR_SERVICE) as android.os.Vibrator
+        vibrator.vibrate(
+            android.os.VibrationEffect.createOneShot(time, android.os.VibrationEffect.DEFAULT_AMPLITUDE)
+        )
     }
 
 }

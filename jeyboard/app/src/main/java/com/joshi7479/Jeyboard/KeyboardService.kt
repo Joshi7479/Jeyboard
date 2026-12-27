@@ -10,6 +10,7 @@ import android.util.Log
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
+import androidx.core.animation.doOnEnd
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.Button
@@ -43,6 +44,13 @@ import androidx.core.content.ContextCompat
 import com.google.android.material.button.MaterialButton
 import java.time.LocalTime
 import java.time.format.FormatStyle
+import android.animation.ArgbEvaluator
+import android.animation.ValueAnimator
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.os.Bundle
+import androidx.appcompat.app.AppCompatActivity
+import kotlin.random.Random
 
 class KeyboardService : InputMethodService() {
 
@@ -73,6 +81,9 @@ class KeyboardService : InputMethodService() {
     private var appliedColors = emptyList<Int>()
     private var shortcuts = listOf<Shortcut>()
     private var isReplacement = false
+    private val originalTints = mutableMapOf<Button, ColorStateList?>()
+    private val keyAnimators = mutableMapOf<Button, ValueAnimator>()
+    private var flash = false
     private fun readColors() =
         listOf("background", "text", "key", "numberkey").map { sharedPref.getInt(it, 0) }
 
@@ -95,6 +106,9 @@ class KeyboardService : InputMethodService() {
         val themed = ContextThemeWrapper(this, R.style.Theme_Jeyboard)
         keyboardView = LayoutInflater.from(themed).inflate(R.layout.keyboard_view, null)
         letterKeys.clear()
+        keyAnimators.values.toList().forEach { it.cancel() }
+        keyAnimators.clear()
+        originalTints.clear()
         isShifted = false
         appliedColors = readColors()
         setupKeys(keyboardView as ViewGroup)
@@ -143,6 +157,7 @@ class KeyboardService : InputMethodService() {
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
+        flash = sharedPref.getBoolean("fadeColors", false)
         if (readColors() != appliedColors) setInputView(onCreateInputView())
         useDeviceSettings = sharedPref.getBoolean("use_device_settings", true)
         val deviceLanguage = Resources.getSystem().configuration.locales[0].language
@@ -243,9 +258,9 @@ class KeyboardService : InputMethodService() {
                     }
                     if (text != 0) child.setTextColor(text)
                     if (child.tag == "number") {
-                        if (numberkey != 0) child.setBackgroundColor(numberkey)
+                        if (numberkey != 0) child.backgroundTintList = ColorStateList.valueOf(numberkey)
                     } else if (key != 0) {
-                        child.setBackgroundColor(key)
+                        child.backgroundTintList = ColorStateList.valueOf(key)
                     }
                     val extra = longPressChars[child.text.toString()]
                     if (extra != null) {
@@ -322,6 +337,8 @@ class KeyboardService : InputMethodService() {
 
     private fun onKey(key: Button) {
         val input = currentInputConnection ?: return
+
+        if (flash) flashKey(key)
 
         when (key.tag) {
             "shift" -> {
@@ -545,5 +562,22 @@ class KeyboardService : InputMethodService() {
     override fun onFinishInputView(finishingInput: Boolean) {
         stopDeleting()
         super.onFinishInputView(finishingInput)
+    }
+
+    private fun flashKey(key: Button) {
+        keyAnimators.remove(key)?.cancel()
+        val original = originalTints.getOrPut(key) { key.backgroundTintList }
+        val randomColor = Color.rgb(Random.nextInt(256), Random.nextInt(256), Random.nextInt(256))
+
+        keyAnimators[key] = ValueAnimator.ofArgb(original?.defaultColor ?: Color.GRAY, randomColor).apply {
+            duration = sharedPref.getFloat("fadeTime", 250f).toLong()
+            repeatMode = ValueAnimator.REVERSE
+            repeatCount = 1
+            addUpdateListener {
+                key.backgroundTintList = ColorStateList.valueOf(it.animatedValue as Int)
+            }
+            doOnEnd { key.backgroundTintList = original }
+            start()
+        }
     }
 }
