@@ -20,6 +20,9 @@ Features:
 -Support for qwertz and qwerty layout <br>
 -clean design
 
+How to install?
+The only way is sideloading, which means executing the apk file, it'll need a few extra steps after the 01.01.2027. Please visit <a href=https://keepandroidopen.org>KeepAndroidOpen</a>.
+
 Note: This project is in a really early state! It may be hard to type because other keyboards learn how you write and help you, this one doesn't!
 
 Developer notes:
