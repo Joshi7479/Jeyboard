@@ -68,6 +68,8 @@ class KeyboardService : InputMethodService() {
     private var stringbeforecursor = ""
     private var allCaps = false
     private var appliedColors = emptyList<Int>()
+    private var shortcuts = listOf<Shortcut>()
+    private var activeShortcut: Shortcut? = null
 
     private fun readColors() =
         listOf("background", "text", "key", "numberkey").map { sharedPref.getInt(it, 0) }
@@ -160,6 +162,7 @@ class KeyboardService : InputMethodService() {
         suggestionsOn = info != null && suggestionsAllowed(info) && sharedPref.getBoolean("suggestion", true)
         keyboardView.findViewById<LinearLayout>(R.id.suggestion_layout).visibility = if (suggestionsOn) View.VISIBLE else View.GONE
         Log.d("JeyboardLog", "Suggestionmode: $suggestionsOn")
+        shortcuts = ShortcutStore.load(sharedPref)
         refresh()
         Log.d("JeyboardLog", "${info?.packageName} inputType=0x${info?.inputType?.toString(16)}")
         Log.d("JeyboardLog", "Suggestion language: $language")
@@ -454,17 +457,25 @@ class KeyboardService : InputMethodService() {
         if (!::slots.isInitialized) return
         suggestJob?.cancel()
         slots.forEach { it.text = "" }
+        activeShortcut = null
         if (!suggestionsOn) return
-        if (loading) {
-            if (language == "de") {
-                slots[1].text = "Laden..."
-            } else {
-                slots[1].text = "loading..."
-            }
+
+        val before = currentInputConnection?.getTextBeforeCursor(60, 0)?.toString() ?: return
+
+        val lastPart = before.takeLastWhile { !it.isWhitespace() }
+        val match = shortcuts.firstOrNull { it.name.equals(lastPart, ignoreCase = true) }
+        if (match != null) {
+            activeShortcut = match
+            typed = lastPart
+            slots[0].text = match.text
             return
         }
 
-        val before = currentInputConnection?.getTextBeforeCursor(60, 0)?.toString() ?: return
+        if (loading) {
+            slots[1].text = if (language == "de") "Laden..." else "loading..."
+            return
+        }
+
         val tokens = before.split(Regex("[^\\p{L}\\p{M}'’]+"))
         typed = tokens.last()
         val previous = tokens.getOrNull(tokens.size - 2)?.ifEmpty { null }
@@ -478,7 +489,9 @@ class KeyboardService : InputMethodService() {
     }
 
     private fun pick(word: String) {
-        if (loading || word.isEmpty()) return
+        if (word.isEmpty()) return
+        if (activeShortcut == null && loading) return
+
         currentInputConnection?.apply {
             beginBatchEdit()
             deleteSurroundingText(typed.length, 0)

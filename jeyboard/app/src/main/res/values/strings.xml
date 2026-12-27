@@ -32,4 +32,6 @@
     <string name="cancel">Cancel</string>
     <string name="new_shortcut">New Shortcut</string>
     <string name="both_fields">Please fill both fields!</string>
+    <string name="shortcut_hint">Shortcut (e.g. /addr) (if / is missing, it will be added)</string>
+    <string name="shortcut_hint_two">text</string>
 </resources>

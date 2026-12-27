@@ -162,6 +162,11 @@ class MainActivity : AppCompatActivity() {
             showEditDialog(null)
         }
 
+        findViewById<Button>(R.id.shortcut_done).setOnClickListener {
+            findViewById<LinearLayout>(R.id.settings_layout).visibility = View.VISIBLE
+            findViewById<LinearLayout>(R.id.shortcut_layout).visibility = View.GONE
+        }
+
         val keyhexInput = findViewById<EditText>(R.id.keyhexInput)
         val keycolorPreview = findViewById<View>(R.id.keycolorPreview)
         val numberkeyhexInput = findViewById<EditText>(R.id.numberkeyhexInput)
