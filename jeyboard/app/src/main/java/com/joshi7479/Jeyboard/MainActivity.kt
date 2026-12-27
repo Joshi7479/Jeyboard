@@ -8,7 +8,6 @@ import android.content.SharedPreferences
 import android.graphics.Color
 import android.os.Bundle
 import android.provider.Settings
-import android.view.LayoutInflater
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.Button
@@ -284,11 +283,11 @@ class MainActivity : AppCompatActivity() {
         val current = index?.let { shortcuts[it] }
 
         val nameInput = EditText(this).apply {
-            hint = "Kürzel, z. B. /mail"
+            hint = getString(R.string.shortcut_hint)
             setText(current?.name ?: "")
         }
         val textInput = EditText(this).apply {
-            hint = "Text"
+            hint = getString(R.string.shortcut_hint_two)
             setText(current?.text ?: "")
         }
         val layout = LinearLayout(this).apply {

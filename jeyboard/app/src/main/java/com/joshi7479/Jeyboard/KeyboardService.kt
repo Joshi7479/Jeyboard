@@ -24,6 +24,8 @@ import com.joshi7479.Jeyboard.suggest.SuggestionEngine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -65,12 +67,10 @@ class KeyboardService : InputMethodService() {
     private lateinit var slots: List<TextView>
     private val handler = Handler(Looper.getMainLooper())
     private var repeatCount = 0
-    private var stringbeforecursor = ""
     private var allCaps = false
     private var appliedColors = emptyList<Int>()
     private var shortcuts = listOf<Shortcut>()
-    private var activeShortcut: Shortcut? = null
-
+    private var isReplacement = false
     private fun readColors() =
         listOf("background", "text", "key", "numberkey").map { sharedPref.getInt(it, 0) }
 
@@ -457,17 +457,24 @@ class KeyboardService : InputMethodService() {
         if (!::slots.isInitialized) return
         suggestJob?.cancel()
         slots.forEach { it.text = "" }
-        activeShortcut = null
+        isReplacement = false
         if (!suggestionsOn) return
 
         val before = currentInputConnection?.getTextBeforeCursor(60, 0)?.toString() ?: return
 
         val lastPart = before.takeLastWhile { !it.isWhitespace() }
         val match = shortcuts.firstOrNull { it.name.equals(lastPart, ignoreCase = true) }
+
         if (match != null) {
-            activeShortcut = match
+            isReplacement = true
             typed = lastPart
-            slots[0].text = match.text
+            slots[1].text = match.text
+            return
+        } else if (lastPart.startsWith("/date")) {
+            val pattern = if (language == "de") "dd.MM.yyyy" else "MM.dd.yyyy"
+            isReplacement = true
+            typed = lastPart
+            slots[1].text = LocalDate.now().format(DateTimeFormatter.ofPattern(pattern))
             return
         }
 
@@ -490,7 +497,7 @@ class KeyboardService : InputMethodService() {
 
     private fun pick(word: String) {
         if (word.isEmpty()) return
-        if (activeShortcut == null && loading) return
+        if (!isReplacement && loading) return
 
         currentInputConnection?.apply {
             beginBatchEdit()
