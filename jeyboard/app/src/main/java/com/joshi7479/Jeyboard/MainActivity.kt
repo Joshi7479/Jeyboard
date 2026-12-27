@@ -19,6 +19,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.doAfterTextChanged
+import com.google.android.material.slider.Slider
 
 
 class MainActivity : AppCompatActivity() {
@@ -174,6 +175,11 @@ class MainActivity : AppCompatActivity() {
         val backgroundcolorPreview = findViewById<View>(R.id.backgroundcolorPreview)
         val texthexInput = findViewById<EditText>(R.id.texthexInput)
         val textcolorPreview = findViewById<View>(R.id.textcolorPreview)
+        val slider = findViewById<Slider>(R.id.slider)
+
+        slider.addOnChangeListener { slider, value, fromUser ->
+            sharedPref.edit().putFloat("vibtime", value).apply()
+        }
 
         keyhexInput.doAfterTextChanged { text ->
             val input = text.toString()

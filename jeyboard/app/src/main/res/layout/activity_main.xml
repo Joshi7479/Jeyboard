@@ -293,6 +293,22 @@
             android:gravity="center"
             android:text="@string/more_customising"/>
 
+        <com.google.android.material.slider.Slider
+            android:id="@+id/slider"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:valueFrom="20.0"
+            android:valueTo="100.0"
+            android:value="60.0"
+            android:stepSize="10.0" />
+
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="@string/more_customising"/>
+
         <LinearLayout
             android:layout_width="match_parent"
             android:gravity="center"

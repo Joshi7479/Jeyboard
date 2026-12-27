@@ -34,4 +34,5 @@
     <string name="both_fields">Please fill both fields!</string>
     <string name="shortcut_hint">Shortcut (e.g. /addr) (if / is missing, it will be added)</string>
     <string name="shortcut_hint_two">text</string>
+    <string name="vib_time">Choose how long the vibrations should be (in ms) (standard is 60ms)</string>
 </resources>

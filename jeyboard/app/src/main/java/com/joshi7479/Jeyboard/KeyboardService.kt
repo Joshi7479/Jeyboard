@@ -41,6 +41,8 @@ import android.widget.PopupWindow
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import androidx.core.content.ContextCompat
 import com.google.android.material.button.MaterialButton
+import java.time.LocalTime
+import java.time.format.FormatStyle
 
 class KeyboardService : InputMethodService() {
 
@@ -312,8 +314,9 @@ class KeyboardService : InputMethodService() {
 
     private fun vibrateKey() {
         val vibrator = getSystemService(Context.VIBRATOR_SERVICE) as android.os.Vibrator
+        val time = sharedPref.getFloat("vibtime", 60.0f).toLong()
         vibrator.vibrate(
-            android.os.VibrationEffect.createOneShot(60, android.os.VibrationEffect.DEFAULT_AMPLITUDE)
+            android.os.VibrationEffect.createOneShot(time, android.os.VibrationEffect.DEFAULT_AMPLITUDE)
         )
     }
 
@@ -475,6 +478,13 @@ class KeyboardService : InputMethodService() {
             isReplacement = true
             typed = lastPart
             slots[1].text = LocalDate.now().format(DateTimeFormatter.ofPattern(pattern))
+            return
+        } else if (lastPart.startsWith("/time")) {
+            isReplacement = true
+            typed = lastPart
+            val timeFormatter = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
+            slots[1].text = LocalTime.now().format(timeFormatter)
+
             return
         }
 
