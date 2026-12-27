@@ -25,4 +25,11 @@
     <string name="colors">Customise colors</string>
     <string name="suggestion_settings">Suggestion settings</string>
     <string name="device_for_lg">Use device language for suggestions</string>
+    <string name="shortcuts">Set shortcurs (e.g. /addr for your address)</string>
+    <string name="shortcut_add">Add shortcut</string>
+    <string name="save">Save</string>
+    <string name="edit">Edit Shortcut</string>
+    <string name="cancel">Cancel</string>
+    <string name="new_shortcut">New Shortcut</string>
+    <string name="both_fields">Please fill both fields!</string>
 </resources>

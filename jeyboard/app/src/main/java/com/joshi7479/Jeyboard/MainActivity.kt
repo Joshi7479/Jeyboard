@@ -1,27 +1,32 @@
 package com.joshi7479.Jeyboard
 
 import android.annotation.SuppressLint
+import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.graphics.Color
 import android.os.Bundle
 import android.provider.Settings
+import android.view.LayoutInflater
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import android.graphics.Color
 import androidx.core.widget.doAfterTextChanged
+
 
 class MainActivity : AppCompatActivity() {
     private val sharedPref: SharedPreferences by lazy {
         getSharedPreferences("keyboard_prefs", Context.MODE_PRIVATE)
     }
+    val shortcuts = mutableListOf<Shortcut>()
     private val hexRegex = Regex("^#?[0-9A-Fa-f]{6}$")
     @SuppressLint("UseKtx")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -31,6 +36,8 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnEnable).setOnClickListener {
             startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS))
         }
+
+        shortcuts.addAll(ShortcutStore.load(sharedPref))
 
         findViewById<Button>(R.id.btnSelect).setOnClickListener {
             getSystemService(InputMethodManager::class.java).showInputMethodPicker()
@@ -145,6 +152,16 @@ class MainActivity : AppCompatActivity() {
             findViewById<LinearLayout>(R.id.color_layout).visibility = View.VISIBLE
         }
 
+        findViewById<Button>(R.id.shortcut).setOnClickListener {
+            findViewById<LinearLayout>(R.id.settings_layout).visibility = View.GONE
+            findViewById<LinearLayout>(R.id.shortcut_layout).visibility = View.VISIBLE
+            renderShortcuts()
+        }
+
+        findViewById<Button>(R.id.shortcut_add).setOnClickListener {
+            showEditDialog(null)
+        }
+
         val keyhexInput = findViewById<EditText>(R.id.keyhexInput)
         val keycolorPreview = findViewById<View>(R.id.keycolorPreview)
         val numberkeyhexInput = findViewById<EditText>(R.id.numberkeyhexInput)
@@ -233,6 +250,74 @@ class MainActivity : AppCompatActivity() {
             ViewCompat.getWindowInsetsController(this)
                 ?.hide(WindowInsetsCompat.Type.ime())
         }, delayMillis)
+    }
+
+    private fun renderShortcuts() {
+        val container = findViewById<LinearLayout>(R.id.shortcut_list)
+        container.removeAllViews()
+
+        shortcuts.forEachIndexed { index, shortcut ->
+            val row = layoutInflater.inflate(R.layout.shortcut, container, false)
+
+            row.findViewById<TextView>(R.id.name).text = shortcut.name
+            row.findViewById<TextView>(R.id.text).text = shortcut.text
+
+            row.findViewById<Button>(R.id.edit).setOnClickListener {
+                showEditDialog(index)
+            }
+            row.findViewById<Button>(R.id.delete).setOnClickListener {
+                shortcuts.removeAt(index)
+                ShortcutStore.save(sharedPref, shortcuts)
+                renderShortcuts()
+            }
+
+            container.addView(row)
+        }
+    }
+
+    private fun showEditDialog(index: Int?) {
+        val current = index?.let { shortcuts[it] }
+
+        val nameInput = EditText(this).apply {
+            hint = "Kürzel, z. B. /mail"
+            setText(current?.name ?: "")
+        }
+        val textInput = EditText(this).apply {
+            hint = "Text"
+            setText(current?.text ?: "")
+        }
+        val layout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(nameInput)
+            addView(textInput)
+        }
+
+        AlertDialog.Builder(this)
+            .setTitle(if (index == null) getString(R.string.new_shortcut) else getString(R.string.edit))
+            .setView(layout)
+            .setPositiveButton(getString(R.string.save)) { _, _ ->
+                var name = nameInput.text.toString().trim()
+                val text = textInput.text.toString()
+
+                if (name.isEmpty() || text.isEmpty()) {
+                    Toast.makeText(this, getString(R.string.both_fields), Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+
+                if (!name.startsWith("/")) {
+                    name = "/" + name
+                }
+
+                if (index == null) {
+                    shortcuts.add(Shortcut(name, text))
+                } else {
+                    shortcuts[index] = Shortcut(name, text)
+                }
+                ShortcutStore.save(sharedPref, shortcuts)
+                renderShortcuts()
+            }
+            .setNegativeButton(getString(R.string.cancel), null)
+            .show()
     }
 
 }

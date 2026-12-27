@@ -25,4 +25,11 @@
     <string name="colors">Farben anpassen</string>
     <string name="suggestion_settings">Textvorschlagseinstellungen</string>
     <string name="device_for_lg">Gerätesprache für Vorschläge verwenden</string>
+    <string name="shortcuts">Tastenkürzel einstellen (z.B. /addr für die Adresse)</string>
+    <string name="shortcut_add">Shortcut hinzufügen</string>
+    <string name="save">Speichern</string>
+    <string name="edit">Shortcut bearbeiten</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="new_shortcut">Neuer Shortcut</string>
+    <string name="both_fields">Bitte beide Felder ausfüllen!</string>
 </resources>
